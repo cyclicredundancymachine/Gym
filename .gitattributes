@@ -1,0 +1,3 @@
+# Preserve original requirement-manifest bytes and executable wrapper line endings
+Cycling_Gym_Companion/** -text
+android/gradlew text eol=lf

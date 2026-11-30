@@ -1,0 +1,191 @@
+[
+  [
+    "Test ID",
+    "Requirement IDs",
+    "Setup",
+    "Action",
+    "Expected result"
+  ],
+  [
+    "AT-01",
+    "EQP-01, EQP-03, EQP-05",
+    "Two gyms have chest presses with different scales.",
+    "Record Hotel A level 4 x12 and Hotel B 25kg x10; switch back.",
+    "Each machine shows its own units, completed values and last date."
+  ],
+  [
+    "AT-02",
+    "EQP-01",
+    "One gym has two chest presses.",
+    "Log each physical machine separately.",
+    "No mixing of notes, photos, resistance or prior results."
+  ],
+  [
+    "AT-03",
+    "RTN-07, LOG-07, LOG-08",
+    "Routine has leg press and plank; plank has older history.",
+    "Complete leg press only and finish; reopen same routine.",
+    "Plank remains planned; older plank results are not erased or re-dated."
+  ],
+  [
+    "AT-04",
+    "RTN-05",
+    "Routine open.",
+    "Add exercise for today only, save session, reopen routine.",
+    "Session can contain addition; saved routine does not."
+  ],
+  [
+    "AT-05",
+    "RTN-05",
+    "Routine open.",
+    "Add exercise and choose Update saved routine.",
+    "Exercise appears on subsequent routine use."
+  ],
+  [
+    "AT-06",
+    "RTN-06, RTN-08",
+    "Exercise has completed history.",
+    "Remove permanently from saved routine.",
+    "Routine membership removed; library and past completed sets retained."
+  ],
+  [
+    "AT-07",
+    "GYM-07, GYM-08, GYM-09",
+    "Gym contains equipment and past workouts.",
+    "Archive gym; inspect selectors/recommendations; restore.",
+    "Hidden while archived, history intact, restored IDs/history unchanged."
+  ],
+  [
+    "AT-08",
+    "PHT-01, PHT-04, PHT-05",
+    "One photo contains four machines.",
+    "Analyze, inspect names/regions/exercises, correct one and confirm.",
+    "Only approved machine records/mappings are added."
+  ],
+  [
+    "AT-09",
+    "PHT-06, PHT-08, PHT-09",
+    "Three clear machines and one obscured item.",
+    "Choose Resolve later and add three clear items.",
+    "Three eligible machines saved; fourth pending and excluded from AI."
+  ],
+  [
+    "AT-10",
+    "PHT-10",
+    "Two overlapping room photos show one machine twice.",
+    "Review duplicate candidate and confirm same equipment.",
+    "One physical identity links to both source photos."
+  ],
+  [
+    "AT-11",
+    "PHT-11",
+    "Photo does not reveal floor.",
+    "Analyze without area label.",
+    "Ask for location or leave unknown; do not invent floor."
+  ],
+  [
+    "AT-12",
+    "PHT-12, PHT-13",
+    "Workout exercise assigned to confirmed machine.",
+    "Tap location, switch surroundings/close-up, return.",
+    "Correct machine highlighted, crop relates to same source; workout values retained."
+  ],
+  [
+    "AT-13",
+    "AI-02, GYM-02",
+    "Two saved active gyms.",
+    "Switch selected gym then ask for workout.",
+    "Header and AI proposal use newly selected inventory."
+  ],
+  [
+    "AT-14",
+    "AI-04, AI-06, AI-08",
+    "Irregular attendance and completed history available.",
+    "Request 30min, then No time limit, with condition notes.",
+    "Proposals respect context and remain finite; no fixed-week assumption."
+  ],
+  [
+    "AT-15",
+    "AI-10, AI-11",
+    "Several confirmed movement alternatives available.",
+    "Request alternative to machine leg exercise.",
+    "Explain option, require approval, keep exercise/machine load history separate."
+  ],
+  [
+    "AT-16",
+    "AI-12, AI-13",
+    "AI proposes daily changes to a saved routine.",
+    "Choose Request changes, then Use for today.",
+    "No permanent overwrite without explicit choice."
+  ],
+  [
+    "AT-17",
+    "LOG-03",
+    "Weight/reps field has an existing number.",
+    "Tap and type new value.",
+    "Whole value selected; no backspacing needed; numeric keypad."
+  ],
+  [
+    "AT-18",
+    "LOG-07",
+    "Three planned sets, only first two checked.",
+    "Finish workout.",
+    "Two performed sets saved; third not logged as zero or performed."
+  ],
+  [
+    "AT-19",
+    "TMR-01, TMR-02, TMR-03",
+    "Three planned sets.",
+    "Check first and later final planned set.",
+    "Rest defaults to60s after first and120s after final."
+  ],
+  [
+    "AT-20",
+    "TMR-04, TMR-05",
+    "Rest countdown running.",
+    "Increase/decrease duration, pause/resume and skip.",
+    "Remaining time updates correctly; no other set completion side effects."
+  ],
+  [
+    "AT-21",
+    "TMR-07, TMR-08, TMR-09",
+    "Rest countdown running on actual Android phone.",
+    "Background app or turn screen off; observe notification and sound.",
+    "Countdown remains represented; sound at5s remaining for both timer types."
+  ],
+  [
+    "AT-22",
+    "DAT-01, DAT-02, DAT-03, DAT-05",
+    "Shared folder configured with Syncthing.",
+    "Save gym/photos/routine/session; inspect receiving Windows folder.",
+    "Portable records and media present, relationships intact, no credentials exposed."
+  ],
+  [
+    "AT-23",
+    "UI-02, UI-04",
+    "S24 Ultra with normal text scaling.",
+    "Open workout and scroll/edit values.",
+    "Single metadata row fits; no horizontal clipping; input targets usable."
+  ],
+  [
+    "AT-24",
+    "UI-03",
+    "Current local date22Nov2026.",
+    "Show last used20Nov and never-used machine.",
+    "20Nov displays2 days ago; never-used shows Not used yet."
+  ],
+  [
+    "AT-25",
+    "GYM-06",
+    "AI recommends four items from ten-item inventory.",
+    "Open Gym inventory.",
+    "All ten recorded items remain visible, not just recommended four."
+  ],
+  [
+    "AT-26",
+    "RTN-01, RTN-02",
+    "At least three saved routines.",
+    "Rename one; select another.",
+    "No two-routine limit; rename preserves history links."
+  ]
+]

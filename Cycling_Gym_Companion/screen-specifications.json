@@ -1,0 +1,82 @@
+[
+  [
+    "Screen ID",
+    "Screen",
+    "Review state",
+    "Content and controls",
+    "Interaction rules",
+    "Clarifications"
+  ],
+  [
+    "SCR-01",
+    "Workout home",
+    "Reviewed",
+    "Gym selector/default; date plus days ago; duration or No time limit; optional daily condition; Prepare with AI; unlimited renamable saved routines.",
+    "Tap routine opens editable list. AI proposals require approval.",
+    "Latest refinements supersede earlier removal of preparation form."
+  ],
+  [
+    "SCR-02",
+    "Active workout",
+    "Reviewed",
+    "Scrollable exercises; labeled Workout time; compact one-row machine/units, location-photo link and last-used date; previous results; editable sets; rest timer.",
+    "Exercise menu adds/removes/replaces with today/permanent choice. Skip never changes routine.",
+    "Latest compact S24 Ultra proportion draft accepted."
+  ],
+  [
+    "SCR-03",
+    "Gym inventory",
+    "Reviewed",
+    "All recorded equipment; gym notes; Add photos; Visit history; search; Strength/Cardio filters; pending items.",
+    "Gym selector includes Add new gym. Archive hides gym/equipment while preserving history.",
+    "Inventory is broader than today’s AI selection."
+  ],
+  [
+    "SCR-04",
+    "Add new gym",
+    "Reviewed",
+    "Name; location/address; optional notes; take/choose room photos; optional batch area label.",
+    "Save without photos. Review photo identifications before confirmation.",
+    "Use current location is a proposed optional convenience."
+  ],
+  [
+    "SCR-05",
+    "Review equipment",
+    "Reviewed",
+    "Source photo with numbered machine regions; proposed names/exercises; edit/confirm; unresolved equipment.",
+    "Add confirmed items now. Clarify by photo/text/voice or Resolve later.",
+    "Unresolved equipment excluded from recommendations."
+  ],
+  [
+    "SCR-06",
+    "Find machine",
+    "Reviewed",
+    "Circled source photo; close-up view; floor/area; editable notes; exact-machine previous sets and date.",
+    "Return to workout. Opened from selected machine/location link.",
+    "Photos in drafts were illustrative, not actual gym records."
+  ],
+  [
+    "SCR-07",
+    "AI assistant",
+    "Reviewed",
+    "Selected gym label; typed/dictated/photo conversation; proposed daily exercise list; Request changes; Use for today.",
+    "Only explicit approval applies changes. Today-only does not overwrite saved routine.",
+    "Selected gym provides context, not automatic location detection."
+  ],
+  [
+    "SCR-08",
+    "Workout history",
+    "Deferred",
+    "Core retained data specified; final browsing layout and detail interactions not approved.",
+    "Design/review later. History capture remains phase 1.",
+    "User explicitly paused history review."
+  ],
+  [
+    "SCR-09",
+    "Archived gyms and settings",
+    "Not designed",
+    "Archived gym selection/restore and folder/AI settings need UI design.",
+    "Do not confuse archived gyms with permanent deletion.",
+    "Behavior agreed; screen not yet reviewed."
+  ]
+]

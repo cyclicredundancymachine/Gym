@@ -1,0 +1,642 @@
+{
+  "updated": "2026-11-30",
+  "scope": "Source documentation snapshot. Private device artifacts/backups are excluded. Current policy and newer feedback take precedence over historical build fields.",
+  "items": [
+    {
+      "id": "gym-1",
+      "request": "Replace Gym heading with gym name/dropdown",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gym-2",
+      "request": "Address, last visit and notes directly below gym name",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gym-3",
+      "request": "Investigate 15-second gym-switch save and synchronization",
+      "status": "Historical implementation included in build; not device-retested here; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gym-4",
+      "request": "Remove Your gym heading",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gym-5",
+      "request": "Compact consistent Add new gym/archive/archived buttons at bottom",
+      "status": "Superseded: Add gym belongs in dropdown; archive controls stay at bottom",
+      "implemented": "superseded by later feedback",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gym-6",
+      "request": "Group equipment and equipment photos coherently",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gym-7",
+      "request": "Reduce text/padding/dead space, especially equipment rows",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "catalogue",
+      "request": "Robust Add equipment catalogue with name/body-area search; mimic supplied Strong screenshots including alphabetical groups and category filters",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "icon",
+      "request": "Create cool-looking application icon",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "rename",
+      "request": "Remove Cycling from visible app naming for now",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "compact-material-proposal",
+      "request": "Before Material visual changes provide proposed screenshot. Compact Add equipment, remove boxes around equipment/exercise names, improve buttons, remove Reminders for next time hint. Compact/group Workout, move Available time label into an actual clickable chooser, remove Anything to account for heading.",
+      "status": "Historical implementation included in build; not device-retested here; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "workout-disabled-controls",
+      "request": "Checkbox difficult to check; working folder reported read-only; error on Workout page; Finish disabled",
+      "status": "Implemented/built; updated device scope recorded; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "unique-warning",
+      "request": "Give five-second warning a unique sound",
+      "status": "Implemented/built; updated device scope recorded; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "rest-navigation",
+      "request": "Clear old rest when typing in next set, adding set or entering next exercise",
+      "status": "Implemented/built; updated device scope recorded; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "checkbox-target",
+      "request": "Make checkbox easier to tap",
+      "status": "Superseded clarification: saving lockout was the main checkbox issue; do not enlarge checkbox as the save fix",
+      "implemented": "superseded by later feedback",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "production-save-status",
+      "request": "Hide normal save success in production; show saving failures",
+      "status": "Historical implementation included in build; not device-retested here; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "compact-workout-header",
+      "request": "Compact top header, remove Workout time words and move Finish higher",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "save-lockout-followup",
+      "request": "Reduce5+second saving; pending saves disable checkbox, not a hit-target issue",
+      "status": "Implemented/built; updated device scope recorded; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "strong-row-density",
+      "request": "Reduce row size to match Strong references",
+      "status": "Historical implementation included in build; not device-retested here; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "numeric-select-all-requirement",
+      "request": "Every tap selects whole numeric value per original HANDOFF.md:83",
+      "status": "Historical implementation included in build; not device-retested here; user acceptance pending",
+      "implemented": "historical implementation; not re-reviewed in this session",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "nav-order",
+      "request": "Bottom tabs Gym, Workout, Assistant",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gym-dropdown-add",
+      "request": "Move Add new gym into gym dropdown",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "keyboard-scrolling",
+      "request": "Keep screen scrollable while keyboard is open",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "inventory-search-removal",
+      "request": "Remove search from limited per-gym inventory",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "inventory-list-links",
+      "request": "Replace grey inventory boxes with clickable list links",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "ai-noncatalogue",
+      "request": "Allow AI-identified equipment absent from catalogue",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "floor-camera",
+      "request": "Take gym-floor photos containing multiple machines and identify them",
+      "status": "ON HOLD at Pete request: no equipment available to photograph; no camera development or phone trial in this pass",
+      "implemented": "partial: gallery pipeline exists; direct camera absent",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "settings-remove-testing",
+      "request": "Remove notification/debug testing from Settings",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "settings-help",
+      "request": "Settings for user controls; documentation behind Help button",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "report-location-label",
+      "request": "Explain report folder and make location actionable",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "settings-spacing",
+      "request": "Reduce Settings spacing",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "catalogue-letters",
+      "request": "Remove letter tiles before catalogue entries",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "equipment-cancel",
+      "request": "Cancel adding equipment returns to catalogue",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-name-click",
+      "request": "Clarify why proposed equipment names are clickable",
+      "status": "Implemented and built; device scope recorded separately; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-enlarge",
+      "request": "Enlarge photo must open a visibly larger photo view",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-confirmed-review-removal",
+      "request": "Confirmed equipment must disappear from photo review and remain in the gym inventory",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-ignored-removal",
+      "request": "Ignored equipment must disappear from photo review",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": "source reviewed",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "planning-transient-error",
+      "request": "Clear stale planning errors with a new request/conversation without hiding storage errors",
+      "status": "Implemented, built and device-verified; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "planning-startup-model-cancel",
+      "request": "Conversation reset must not cancel startup model loading",
+      "status": "Implemented, built and device-verified; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-import-label",
+      "request": "Use more representative imported-photo labels such as Import 1",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-close-review-followup",
+      "request": "Plate-loaded ab machine reportedly validated, but item/import still listed after Close",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-auto-analysis",
+      "request": "Analyze new imports asynchronously; show proposed machines; Settings Manual/Automatic",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "routine-add-density",
+      "request": "Compact Add exercise lines; consider buttons",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "routine-add-catalogue",
+      "request": "Full equipment list from Add exercise; newly added machine must belong to that gym",
+      "status": "Implemented, built, installed and device-verified within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "ai-existing-workout-editing-phase2",
+      "request": "Move AI editing of existing workouts/routines to Phase 2; manual machine additions are sufficient for current phase",
+      "status": "Phase 2 explicitly requested by Pete; excluded from current-phase completion requirements",
+      "implemented": false,
+      "phase": 2,
+      "userAccepted": "Scope decision confirmed by Pete"
+    },
+    {
+      "id": "equipment-save-return-filtered",
+      "request": "After adding one machine return to equipment catalogue with previous filters/search/scroll intact",
+      "status": "Implemented, built, installed and device-verified within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "active-workout-notification",
+      "request": "Show a very clear persistent Workout in progress notification for an active workout, as prominent as Android allows",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "workout-inactivity-reminder",
+      "request": "Configurable workout inactivity reminder tone in Settings: enabled/off and interval in minutes, default five; repeat while unchanged",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "workout-locate",
+      "request": "Locate action to the right of Add set and Remove exercise, showing where that exact physical machine is located",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gym-density-indent-followup",
+      "request": "Bring Gym rows closer together and slightly indent equipment/photo items under headings",
+      "status": "Implemented/built and included in installed 0.7.2; subjective density/indentation user acceptance remains unrecorded.",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "remove-machine-from-gym",
+      "request": "Offer Remove from gym when opening a machine",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "history-weight-reps-prefill",
+      "request": "Prefill weight and reps from previous results so repeating a set only needs the checkbox",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "finish-keep-added-machines",
+      "request": "At Finish ask whether machines added for today should permanently update the saved workout",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "delete-photo",
+      "request": "Add Delete photo to photo review, including sample imports",
+      "status": "Implemented, built, installed and device-tested within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "recents-icon",
+      "request": "Use application icon in Recents",
+      "status": "Implemented, built, installed; exact Samsung edge-list correction confirmed and accepted by Pete after switcher-process restart",
+      "implemented": "Raster package icons generated at five densities; manifest application references updated; code 5",
+      "userAccepted": true,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "chatgpt-reconnect-after-reset",
+      "request": "ChatGPT reconnection failed after authorized app reset; inspect phone and correct",
+      "status": "Connection recovered with fresh user-driven sign-in; independently verified plan access and model loading before/after cold reopen. Original transport-close cause unestablished; no product change.",
+      "implemented": "No code change required for observed recovery",
+      "userAccepted": "Pete reported apparent success; agent independently verified connection and model loading",
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "production-pump-preservation",
+      "request": "Protect pump and all associated production-test data moving forward",
+      "status": "Production Pump identity/rename and training plus all 23 original media independently verified on 25 November; original records preserved through installed 0.7.2. Final backup recorded in policy. Phone released; fresh backup required before later data-risk work.",
+      "implemented": true,
+      "userAccepted": "Explicit instruction from Pete",
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "free-weight-inventory-grouping",
+      "request": "Recognize dumbbell racks/barbells as equipment without populating the gym list with every possible free-weight exercise; keep the list compact and let workouts choose the movement.",
+      "status": "Implemented, built and delivered in 0.7.4/code 15; current behavior remains unverified on device and unaccepted. See release evidence; earlier source/native/model evidence limits remain.",
+      "implemented": "Source prompt and opt-in mapping/review implemented; model compliance unverified",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "multifunction-machine-exercises",
+      "request": "A stationary multifunction machine should expose its supported movements, e.g. lat pulldown, triceps extension and seated row, without creating duplicate physical-machine entries.",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "cross-photo-physical-machine-matching",
+      "request": "Recognize overlapping/partly obscured equipment and match the same physical machine across room photos from different angles without duplicate registration.",
+      "status": "Implemented, built and delivered in 0.7.4/code 15; current behavior remains unverified on device and unaccepted. See release evidence; earlier source/native/model evidence limits remain.",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "production-gallery-sample-default",
+      "request": "Production Pump photo import displays Finish or discard your current workout before opening the separate sample gym; explain and correct confusing import default.",
+      "status": "Implemented, built, installed and device-verified within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-review-selected-numbered-highlight",
+      "request": "Identical red boxes make it impossible to match a proposed machine to its location in the photo",
+      "status": "Implemented, built, installed and device-verified within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "ai-plan-narrative-exercise-loss",
+      "request": "Assistant narrates three cable leg exercises (two sets each) but applied workout shows one generic Cable exercises entry with six sets.",
+      "status": "Implemented, built, installed and device-verified within stated scope; user acceptance pending",
+      "implemented": true,
+      "expected": "One physical cable machine, distinct structured movement entries for cable squats/pull-throughs/standing leg curls where supported, two sets each. Preview, approval, apply and reopen must retain the same exercise choices, sets and separate histories. Clarify uncertain capabilities; do not invent attachments.",
+      "phase": "Current AI creation, not deferred Phase 2 AI editing",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "assistant-two-stage-clear",
+      "request": "Clear conversation preserves my editable request when AI conversation exists; pressing again when no conversation exists clears my text too.",
+      "status": "Implemented, built, installed and device-verified within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "assistant-request-history-24h",
+      "request": "Add a button showing historical AI workout requests retained only for the last 24 hours.",
+      "status": "Implemented, built, installed and device-verified within stated scope; user acceptance pending",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "production-pump-gym-rename",
+      "request": "Archive original Pump if empty, rename Photo import test to Pump and set location Chiang Mai, south side",
+      "status": "Completed through normal app UI; original empty gym and its empty day 1 routine retained archived; populated stable identity and all 23 equipment/23 photos preserved. All original routine/history/photo associations verified unchanged.",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": true
+    },
+    {
+      "id": "assistant-editor-tab-persistence",
+      "request": "Observed during validation: editor request text disappears when leaving/recreating Assistant tab",
+      "status": "Implemented, built and delivered in 0.7.4/code 15; current behavior remains unverified on device and unaccepted. See release evidence; earlier source/native/model evidence limits remain.",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "photo-identical-machine-grouping",
+      "request": "When one picture shows multiple identical machines, propose only one equipment choice: e.g. a row of treadmills or ellipticals must not add ten copies.",
+      "status": "Prompt rule implemented, APK built and delivered; not installed, live-photo tested or user-accepted. No saved inventory changed.",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "settings-installed-version",
+      "request": "Show installed APK version under Settings",
+      "status": "Implemented, built and delivered in 0.7.4/code 15; current behavior remains unverified on device and unaccepted. See release evidence; earlier source/native/model evidence limits remain.",
+      "implemented": true,
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "gallery-five-photo-limit",
+      "request": "Remove the remaining five-photo gallery import limitation",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "compact-photo-review",
+      "request": "Reduce unnecessary text, link spacing and scrolling on photo review",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "workout-exercise-picker-filters",
+      "request": "Restore Strong-style search, body-area and category filters directly in Add exercise during a workout.",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "requirements": "Full exercise catalogue with name search, body-area/category filters, and an Available in this gym scope/filter. Gym-only results must use confirmed, active equipment/movement associations in the selected gym and include custom/AI-confirmed movements. Broader results must not imply that unrecorded equipment is available. Selecting an exercise must preserve explicit workout-only/saved-routine scope and choose a suitable existing physical equipment identity or explicitly register missing equipment, without silently duplicating machines. Current sets, exact-machine history and saved records must be preserved.",
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "workout-unrelated-exercise-setup-notes",
+      "request": "A seated cable row workout card must not show setup instructions for triceps pushdowns, face pulls, curls and other movements on the same machine.",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "expected": "Show only selected-exercise setup and applicable user/machine notes. Keep other capability information in relevant exercise/equipment details. Fix existing active entries as well as future manual/AI additions without clearing the workout, modifying sets, deleting notes or rewriting completed history.",
+      "related": "workout-exercise-picker-filters",
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "persistent-equipment-workout-notes",
+      "request": "During a workout, provide editable notes for each piece of equipment that carry over to subsequent workouts, e.g. Start heavier next time.",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "requirements": "Editable Notes for next time on the workout equipment card; save to the exact physical equipment identity in its gym; display next workout even when selecting another routine. Preserve typed text, sets, routine scope, historical workout snapshots and existing equipment notes. Keep personal reminders distinct from AI capability/setup notes; do not flood the workout card with unrelated movements. Use existing phone-local saving; do not wait for report sync.",
+      "related": [
+        "workout-unrelated-exercise-setup-notes",
+        "workout-exercise-picker-filters"
+      ],
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "workout-ask-ai-during-session",
+      "request": "Add Ask AI during a workout to find suitable recorded equipment, e.g. a machine for squats excluding barbells/dumbbells.",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "requirements": "Open Assistant and return without changing active sets; answer-only mode using recorded current-gym equipment; reject executable proposals; distinguish missing records and uncertain attachments from proven absence.",
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "workout-inline-set-errors",
+      "request": "Mistyped zero reps far down a workout showed an error at the top; place validation feedback at the affected field.",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "requirements": "Local reps/load error text and border; zero load/level allowed, zero reps rejected; keep prior valid values and all sets/history; missing completion values checked locally; genuine storage failures stay global.",
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    },
+    {
+      "id": "finish-dialog-spacing",
+      "request": "Correct Finish dialog spacing: large action gaps and Keep working out clipped in supplied screenshot.",
+      "status": "Implemented, built and delivered in 0.7.5/code16; device/visual/live-model acceptance remains pending as applicable.",
+      "implemented": true,
+      "requirements": "Compact three-action layout with bounded scrollable equipment list; keep all actions reachable at phone sizes/larger text. Preserve keep-additions/today-only/cancel semantics and stable tags.",
+      "next": "Review delivered 0.7.5; coordinate phone access and fresh backup before agent installation/data-risk work.",
+      "userAccepted": false,
+      "deviceTested": "See historical evidence scope; current release acceptance not implied"
+    }
+  ]
+}

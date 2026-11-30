@@ -1,0 +1,48 @@
+{
+  "effectiveDate": "2026-11-24",
+  "productionTestingStarts": "2026-11-25",
+  "timezone": "Asia/Bangkok",
+  "productionDataProtected": true,
+  "packageName": "com.petegym.companion",
+  "protectedGymNamesCaseInsensitive": [
+    "pump"
+  ],
+  "protectedGymIds": [
+    "63db85ef-79e2-459a-b548-c9483818e59f",
+    "3503cccb-38e9-48af-854b-7a0d297dc451"
+  ],
+  "gymCreationVerified": true,
+  "allUserEnteredTrainingDataNonDisposable": true,
+  "supersedes": "Earlier blanket authorization to wipe application/training data",
+  "preserve": [
+    "gym identity",
+    "equipment",
+    "photos and private originals",
+    "location links",
+    "routines",
+    "completed workouts and sets",
+    "active workout drafts"
+  ],
+  "backupBeforeInstallationMigrationOrDataRisk": true,
+  "backupMustInclude": [
+    "phone-local training JSON",
+    "referenced original media",
+    "independent checksum/readback verification"
+  ],
+  "credentialStorageExcludedFromBackup": true,
+  "productionBackupVerified": true,
+  "phoneAccessThisChange": true,
+  "next": "Normal-use review; subsequent updates by APK while Pete is AFK. Coordinate and re-backup before any future phone/data-risk operation.",
+  "lastVerifiedBackup": {
+    "date": "2026-11-25",
+    "folder": "artifacts/production-backup-2026-11-25-1795579445391",
+    "trainingSha256": "9996cf6223a9d2d6bb6a740111884b65714fcb9122b40f2315bef3afa60a326f",
+    "mediaFiles": 23
+  },
+  "primaryProductionGymId": "63db85ef-79e2-459a-b548-c9483818e59f",
+  "primaryProductionGymName": "Pump",
+  "primaryProductionGymAddress": "Chiang Mai, south side",
+  "renameVerified": true,
+  "previousEmptyGymArchived": "3503cccb-38e9-48af-854b-7a0d297dc451",
+  "phoneReleased": true
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "file": "design/01-workout-home.png",
+    "purpose": "Latest home concept. Responsive reflow required at target phone ratio.",
+    "source": "Generated static design concept, reviewed in chat. Not real equipment data."
+  },
+  {
+    "file": "design/02-active-workout.png",
+    "purpose": "Current compact active screen. Correct 19.5:9 ratio.",
+    "source": "Generated static design concept, reviewed in chat. Not real equipment data."
+  },
+  {
+    "file": "design/03-gym-inventory.png",
+    "purpose": "All recorded active-gym equipment, not just recommended items.",
+    "source": "Generated static design concept, reviewed in chat. Not real equipment data."
+  },
+  {
+    "file": "design/04-add-gym.png",
+    "purpose": "Optional photos and notes; current-location shortcut proposed.",
+    "source": "Generated static design concept, reviewed in chat. Not real equipment data."
+  },
+  {
+    "file": "design/06-find-machine.png",
+    "purpose": "Illustrative photo only; production uses actual original photo and stored region.",
+    "source": "Generated static design concept, reviewed in chat. Not real equipment data."
+  },
+  {
+    "file": "design/07-assistant.png",
+    "purpose": "Selected gym context and explicit today-only approval.",
+    "source": "Generated static design concept, reviewed in chat. Not real equipment data."
+  },
+  {
+    "file": null,
+    "screen": "05-review-equipment",
+    "purpose": "Specified in screen-specifications.json and HANDOFF.md. Image not locally available.",
+    "library_url": "https://chatgpt.com/library?file_id=libfile_67e23b02e4308191b9ad8fe865759ae0&account_id=personal"
+  }
+]
