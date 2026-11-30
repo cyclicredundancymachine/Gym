@@ -32,7 +32,7 @@ Latest checks are recorded locally in artifacts/apk-075-release-2026-11-29.json 
 
 ## Next action and repository
 
-Documentation has been consolidated; the private [GitHub repository](https://github.com/cyclicredundancymachine/Gym) has been created at Pete's explicit request. Repository identity/upload verification will be recorded in docs/github-publication.md. No APK or phone task is authorized by that publication request. After publication, the next product work is coordinated device/real-photo acceptance or concrete new feedback.
+Documentation has been consolidated; the private [GitHub repository](https://github.com/cyclicredundancymachine/Gym) has been created at Pete's explicit request. The initial source commit 5f53c877a4a269a8c393355a137fbc603b7817ba was pushed and independently matched to remote main; private visibility was verified through GitHub. See docs/github-publication.md. No APK or phone task is authorized by that publication request. After publication, the next product work is coordinated device/real-photo acceptance or concrete new feedback.
 
 Production training data is non-disposable. Read [DATA_PRESERVATION_POLICY.json](DATA_PRESERVATION_POLICY.json) before phone work. Preserve Pump and every associated machine, original photo, routine, workout, set and draft. No reset, uninstall, downgrade or destructive replacement without fresh specific authorization. Phone access is released: coordinate a new window and independently verify a fresh recoverable training JSON/original-media backup before installation or other data-risk operations. Exclude credential storage from backups.
 

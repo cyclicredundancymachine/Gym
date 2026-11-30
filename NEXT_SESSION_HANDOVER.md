@@ -34,4 +34,4 @@ UI: android/app/src/main/kotlin/com/petegym/companion/ui. Controller: GymControl
 
 ## Next
 
-Verify the requested private GitHub source publication; details belong in docs/github-publication.md. Then await user feedback or coordinate device/real-photo acceptance. No background work or automatic APK builds are implied. Never treat delivery as proof of installation. Preserve the previous chronological handoff copies in docs/archive.
+The requested private GitHub publication is complete and the initial source commit was independently matched to remote main. See docs/github-publication.md. Next await user feedback or coordinate device/real-photo acceptance. No background work or automatic APK builds are implied. Never treat delivery as proof of installation. Preserve the previous chronological handoff copies in docs/archive.

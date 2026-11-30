@@ -14,6 +14,8 @@ Latest delivered Android release: **0.7.5-workout-usability (build 16)**, 29 Nov
 - Connected ChatGPT account discovery/planning and answer-only questions during workouts; editor retention and 24-hour request history.
 - Installed-version label in Settings, field-local validation and compact Finish choices.
 
+Private source repository: [cyclicredundancymachine/Gym](https://github.com/cyclicredundancymachine/Gym).
+
 ## Source and documentation
 
 - Android application: [android/app](android/app).
