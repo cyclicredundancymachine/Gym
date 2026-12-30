@@ -1,6 +1,6 @@
 # Pico:Gym Android application
 
-Updated 2026-12-30. Package com.petegym.companion retained for update/data continuity. Product display name is Pico:Gym. The latest delivered APK remains 0.7.7/code18 under its historical name; current rename/equipment-link repair are source-only until another APK is explicitly requested. See [current status](../PROJECT_STATUS.md).
+Updated 2026-12-30. Package com.petegym.companion retained for update/data continuity. Product display name is Pico:Gym. Pico:Gym 0.7.8/code19 is now independently installed/version-verified, including the rename/equipment-link repair. Two targeted native tests passed; see release-0.7.8.md for scope. See [current status](../PROJECT_STATUS.md).
 
 ## Large originals (local source after 0.7.5)
 

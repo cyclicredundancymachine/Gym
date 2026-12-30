@@ -726,35 +726,35 @@
       "id": "gym-icon-voicetask-theme",
       "request": "Change the Gym app icon to match the theme of the VoiceTask application connected to Remember The Milk.",
       "requirements": "Reference VoiceTask selected Neon artwork: neon mint geometric emblem, subtle cyan glow, small violet accent, midnight navy background, strong small-size silhouette and Android safe insets. Keep a distinctive Gym/fitness symbol. Reference: https://github.com/cyclicredundancymachine/VoiceTask/blob/main/docs/ICON_DESIGN.md; inspected main tree commit 42c9d0e5d45e400a8641daa0825dd5e4f041b3a6. Native adaptive artwork implemented; launcher acceptance pending.",
-      "status": "Implemented and packaged in delivered 0.7.7/code17; device/live-AI/visual acceptance pending.",
+      "status": "0.7.8 installed; package/adaptive native icon check and real Recents task-card observation passed. Exact app-list overlay/user acceptance pending.",
       "implemented": true,
       "deviceTested": false,
       "userAccepted": false,
       "apkBuilt": true,
-      "next": "User installation/version confirmation or coordinated phone acceptance with fresh verified backup before data-risk work.",
+      "next": "User acceptance, including exact earlier app-list overlay. Coordinate any further phone access.",
       "currentSourcePackaged": true,
       "evidence": "docs/elliptical-results-units-icon-2026-12-02.md",
       "validation": "artifacts/elliptical-validation-2026-12-02.json",
       "nativeRegressionCompiled": false,
       "nativeRegressionExecuted": false,
-      "includedInDeliveredBuild": "0d2c34abc8a7eff7bf07c70a6501b38ba95f35ef9d84973c57b0a202df60ec75",
-      "releaseEvidence": "docs/release-0.7.7.md",
+      "includedInDeliveredBuild": "c9b954e9d364f3c5d484359c68edd7ac4cbe99782ca9a58804324e6262c1f8d0",
+      "releaseEvidence": "docs/release-0.7.8.md",
       "sourceCorrectionEvidence": "docs/recents-icon-regression-2026-12-02.md"
     },
     {
       "id": "recents-icon-color-recurrence",
       "request": "Recent-app list still shows the old blue icon; refer to earlier notes and record a permanent prevention check.",
-      "status": "Implemented and packaged in delivered 0.7.7/code17; device/live-AI/visual acceptance pending.",
+      "status": "0.7.8 installed; package/adaptive native icon check and real Recents task-card observation passed. Exact app-list overlay/user acceptance pending.",
       "implemented": true,
       "deviceTested": false,
       "userAccepted": false,
       "apkBuilt": true,
       "evidence": "docs/recents-icon-regression-2026-12-02.md",
-      "next": "User installation/version confirmation or coordinated phone acceptance with fresh verified backup before data-risk work.",
+      "next": "User acceptance, including exact earlier app-list overlay. Coordinate any further phone access.",
       "currentSourcePackaged": true,
       "sourceCorrectionEvidence": "docs/recents-icon-regression-2026-12-02.md",
-      "includedInDeliveredBuild": "0d2c34abc8a7eff7bf07c70a6501b38ba95f35ef9d84973c57b0a202df60ec75",
-      "releaseEvidence": "docs/release-0.7.7.md"
+      "includedInDeliveredBuild": "c9b954e9d364f3c5d484359c68edd7ac4cbe99782ca9a58804324e6262c1f8d0",
+      "releaseEvidence": "docs/release-0.7.8.md"
     },
     {
       "id": "workout-change-units-equipment-link",
@@ -762,11 +762,13 @@
       "implemented": true,
       "deviceTested": false,
       "userAccepted": false,
-      "apkBuilt": false,
-      "status": "Safe correction implemented; 188 core tests and app/native-test compilation/lint passed at 5 December checkpoint. Not in delivered 0.7.7; device acceptance pending.",
+      "apkBuilt": true,
+      "status": "0.7.8 installed; isolated native shared-equipment correction regression passed. Production records unchanged; user acceptance pending.",
       "evidence": "docs/workout-equipment-link-feedback-2026-12-05.md",
-      "next": "Device acceptance after an explicitly requested higher-version APK; origin of wrong link remains unverified.",
-      "currentSourcePackaged": false
+      "next": "User acceptance, including exact earlier app-list overlay. Coordinate any further phone access.",
+      "currentSourcePackaged": true,
+      "includedInDeliveredBuild": "c9b954e9d364f3c5d484359c68edd7ac4cbe99782ca9a58804324e6262c1f8d0",
+      "releaseEvidence": "docs/release-0.7.8.md"
     },
     {
       "id": "pico-gym-rename-publication",
@@ -774,14 +776,16 @@
       "implemented": true,
       "deviceTested": false,
       "userAccepted": false,
-      "apkBuilt": false,
-      "currentSourcePackaged": false,
-      "status": "Rename, documentation, source publication and public visibility verified.",
+      "apkBuilt": true,
+      "currentSourcePackaged": true,
+      "status": "Pico:Gym rename published publicly and installed/version-verified as 0.7.8/code19; user acceptance pending.",
       "evidence": "docs/pico-gym-rename.md",
-      "next": "Explicitly requested higher-version APK; then coordinated device acceptance.",
+      "next": "User acceptance, including exact earlier app-list overlay. Coordinate any further phone access.",
       "sourceCommit": "c20afee17a98d5c62beb3bab04877e50842fc3d4",
       "sourcePublished": true,
-      "publicVisibilityVerified": true
+      "publicVisibilityVerified": true,
+      "includedInDeliveredBuild": "c9b954e9d364f3c5d484359c68edd7ac4cbe99782ca9a58804324e6262c1f8d0",
+      "releaseEvidence": "docs/release-0.7.8.md"
     }
   ]
 }

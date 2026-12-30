@@ -13,3 +13,7 @@ Medium read-only investigation completed. High is recommended before the persist
 ## Implemented correction — source follow-up
 
 The subsequent High implementation added Correct equipment on workout entries, including an atomic register-and-correct option and an explicit saved-routine checkbox. The units dialog identifies the selected exercise, linked equipment and other entries sharing that equipment. Checked rows cannot move; a different-unit target requires empty unchecked load fields. Other entries, original equipment, saved targets with their original units and finished history are preserved. Today-only corrections use separate membership identity to avoid duplicate routine IDs if Finish keeps additions. No automatic phone migration occurs. Five new core regressions passed, bringing the total to 188; app/native-test compilation and lint passed. These changes are not in delivered 0.7.7. The earlier awaiting-High checkpoint above is historical.
+
+## 0.7.8 device checkpoint
+
+The isolated shared calf/lat units-dialog and equipment/routine correction regression ran on the phone and passed. Production records were independently verified unchanged. Actual user equipment links remain under explicit user correction; they were not inferred or migrated. See [release 0.7.8](release-0.7.8.md).

@@ -1,5 +1,7 @@
 # Pico:Gym
 
+Device update — 30 December 2026: Pico:Gym 0.7.8-pico-gym/code19 is installed and hash/version verified on the phone. A fresh verified backup preceded installation; training JSON, all original media, non-credential settings and connected-account status were preserved. Two isolated native icon/equipment-correction tests passed. The mint Recents task-card icon was visually verified; the exact earlier app-list overlay and user acceptance remain pending. Phone released. See [release 0.7.8](docs/release-0.7.8.md). Drive was not updated.
+
 Publication verified 30 December 2026: current source/documents are on GitHub main (source commit c20afee). Repository visibility is now verified public after the owner completed the settings change. See [publication record](docs/github-publication.md).
 
 Pico:Gym is a personal Android gym inventory and workout tracker, previously named Gym Companion. Product name updated 2026-12-30. The existing Android identity remains com.petegym.companion so future signed updates can retain the installed app and its phone-local data.
@@ -18,7 +20,7 @@ Pico:Gym is a personal Android gym inventory and workout tracker, previously nam
 
 Current source uses **Pico:Gym** in Android launcher/application labels, task identity, account-registration hints and connection pages. The package, saved file formats and existing account credentials retain their identities. Existing connected-account registrations may keep their server-side old name; reconnecting or changing credentials is not part of this rename.
 
-Latest delivered APK remains **0.7.7-recents-icon (build 18)**, released 2 December 2026 under the former name. [Existing APK download](https://drive.google.com/file/d/1zw5vaAhS2qraUZdy-DejRzx7S51O747e/view?usp=drivesdk). It includes the Recents icon fix and preceding photo/elliptical work. It does **not** contain the later equipment-link repair or Pico:Gym rename. No new APK is authorized by the rename/publication request.
+Latest direct phone update is **0.7.8-pico-gym (build 19)**. It includes the rename and equipment-link repair; see [release notes](docs/release-0.7.8.md). The older Drive download remains 0.7.7 under its historical name.
 
 Source checks and acceptance limits are in [project status](PROJECT_STATUS.md). Device, OEM Recents, live-model and visual acceptance remain separate from compilation and APK delivery. Last independent installed-hash verification was 0.7.2; a later user screenshot showed 0.7.3. Later delivery is not proof of installation.
 
@@ -29,7 +31,7 @@ Source checks and acceptance limits are in [project status](PROJECT_STATUS.md). 
 - [Contributor operating requirements](AGENTS.md), [handoff route](HANDOFF.md).
 - Original requirements remain under Cycling_Gym_Companion with their original bytes/checksums; historical documents and release filenames retain the names used at that time.
 
-Repository: [cyclicredundancymachine/Gym](https://github.com/cyclicredundancymachine/Gym). The product name is Pico:Gym; the existing repository URL and workspace path are retained. Public visibility has been requested; see the publication record for verified state.
+Repository: [cyclicredundancymachine/Gym](https://github.com/cyclicredundancymachine/Gym). The product name is Pico:Gym; the existing repository URL and workspace path are retained. Public visibility has been independently verified; see the publication record.
 
 ## Data protection
 

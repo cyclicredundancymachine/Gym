@@ -1,8 +1,10 @@
 # Pico:Gym — current handoff
 
+Device update — 30 December 2026: Pico:Gym 0.7.8-pico-gym/code19 is installed and hash/version verified on the phone. A fresh verified backup preceded installation; training JSON, all original media, non-credential settings and connected-account status were preserved. Two isolated native icon/equipment-correction tests passed. The mint Recents task-card icon was visually verified; the exact earlier app-list overlay and user acceptance remain pending. Phone released. See [release 0.7.8](docs/release-0.7.8.md). Drive was not updated.
+
 Publication verified 30 December 2026: current source/documents are on GitHub main (source commit c20afee). Repository visibility is now verified public after the owner completed the settings change. See docs/github-publication.md.
 
-Updated 2026-12-30. Workspace/execution host: local Windows, C:\Data\Applications\Gym. Canonical handoff is this file; HANDOFF.md routes here. Read AGENTS.md and both exact local governance files before substantive continuation, then PROJECT_STATUS.md and DATA_PRESERVATION_POLICY.json. No delegated agents are authorized. Current rename/publication request authorizes source/doc publication and public visibility, but not a new APK or phone work.
+Updated 2026-12-30. Workspace/execution host: local Windows, C:\Data\Applications\Gym. Canonical handoff is this file; HANDOFF.md routes here. Read AGENTS.md and both exact local governance files before substantive continuation, then PROJECT_STATUS.md and DATA_PRESERVATION_POLICY.json. No delegated agents are authorized. The rename/publication request was followed by explicit proceed authorization for the completed 0.7.8 phone update. That phone window is now released; future access must be coordinated.
 
 ## Current objective and state
 
@@ -10,7 +12,7 @@ Rename application to Pico:Gym, refresh all current documentation, publish all a
 
 All December source edits were preserved: streamed large-photo import, accurate queue status, elliptical time/results, unit correction, Recents raster artwork/build guard and safe equipment-link repair. The link repair was completed on High with 188 core tests and app/native-test/lint checks passing; earlier prompt text saying awaiting High is superseded. User has not established whether the wrong link originated from AI or Add exercise. Do not infer phone records from names or rewrite history.
 
-Latest delivered APK is 0.7.7-recents-icon/code18, former Gym Companion name; SHA256 0d2c34abc8a7eff7bf07c70a6501b38ba95f35ef9d84973c57b0a202df60ec75. The rename and equipment-link repair are not in it. Last independently installed/hash-tested version was 0.7.2; user later showed 0.7.3. Native compilation is not device execution. Exact OEM Recents acceptance remains pending.
+Latest installed update is 0.7.8-pico-gym/code19, hash c9b954e9d364f3c5d484359c68edd7ac4cbe99782ca9a58804324e6262c1f8d0. This is independently installed/version-verified evidence; prior delivery-only statements are historical. Two targeted native tests passed; broader native/live-AI and exact OEM app-list acceptance remain pending.
 
 ## Tooling and checks
 
@@ -26,4 +28,4 @@ Camera is on hold; broader cardio future; elliptical specifically in scope; AI e
 
 ## Next
 
-Refresh git status/remote and publication verification before claiming completed upload or public visibility. Preserve newer user edits. If GitHub demands identity verification, ask Pete to complete that browser step; source publication can proceed independently. Do not re-request already authorized public visibility. Next requested APK must use a higher code than18 and show Pico:Gym. No background checks remain once this request is complete. Future handoffs should update this canonical file and give a complete continuation prompt in chat when a handoff is requested.
+Refresh git status/remote and publication verification before claiming completed upload or public visibility. Preserve newer user edits. If GitHub demands identity verification, ask Pete to complete that browser step; source publication can proceed independently. Do not re-request already authorized public visibility. Next requested APK must use a higher code than19. Pico:Gym is now installed; remaining work is user acceptance, especially the exact app-list overlay. No background checks remain once this request is complete. Future handoffs should update this canonical file and give a complete continuation prompt in chat when a handoff is requested.

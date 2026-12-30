@@ -15,8 +15,8 @@ android {
         applicationId = "com.petegym.companion"
         minSdk = 26
         targetSdk = 36
-        versionCode = 18
-        versionName = "0.7.7-recents-icon"
+        versionCode = 19
+        versionName = "0.7.8-pico-gym"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

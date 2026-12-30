@@ -19,3 +19,7 @@ Source publication verified: commit c20afee17a98d5c62beb3bab04877e50842fc3d4 mat
 ## Public visibility completed
 
 Public visibility verified through the GitHub connector after Pete changed the repository settings. Repository: https://github.com/cyclicredundancymachine/Gym. Source publication and public visibility are complete. Next product step is an explicitly requested APK containing the Pico:Gym rename and equipment-link repair; device acceptance remains pending.
+
+## Direct phone update
+
+The rename and equipment-link repair were subsequently built and installed as 0.7.8/code19 with a fresh verified backup and post-install data checks. See [release 0.7.8](release-0.7.8.md). The earlier source-only/no-APK statements describe the publication phase.

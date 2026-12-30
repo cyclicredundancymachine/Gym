@@ -4,6 +4,8 @@ Updated 2026-12-30. Product: Pico:Gym (formerly Gym Companion). Read current doc
 
 ## Current
 
+- [Latest direct phone release 0.7.8](release-0.7.8.md)
+
 - [Pico:Gym rename](pico-gym-rename.md)
 - [Equipment-link correction](workout-equipment-link-feedback-2026-12-05.md)
 

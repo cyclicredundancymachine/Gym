@@ -9,7 +9,8 @@
   ],
   "protectedGymIds": [
     "63db85ef-79e2-459a-b548-c9483818e59f",
-    "3503cccb-38e9-48af-854b-7a0d297dc451"
+    "3503cccb-38e9-48af-854b-7a0d297dc451",
+    "8ff87779-9733-455b-9023-13d9924192a0"
   ],
   "gymCreationVerified": true,
   "allUserEnteredTrainingDataNonDisposable": true,
@@ -32,17 +33,25 @@
   "credentialStorageExcludedFromBackup": true,
   "productionBackupVerified": true,
   "phoneAccessThisChange": true,
-  "next": "Normal-use review; subsequent updates by APK while Pete is AFK. Coordinate and re-backup before any future phone/data-risk operation.",
+  "next": "Phone released after verified 0.7.8 in-place update. Coordinate future access and obtain a fresh independently verified recoverable training/media backup before data-risk work.",
   "lastVerifiedBackup": {
-    "date": "2026-11-25",
-    "folder": "artifacts/production-backup-2026-11-25-1795579445391",
-    "trainingSha256": "9996cf6223a9d2d6bb6a740111884b65714fcb9122b40f2315bef3afa60a326f",
-    "mediaFiles": 23
+    "date": "2026-12-30",
+    "folder": "artifacts/production-backup-2026-12-30-1798646864801",
+    "trainingSha256": "82d5f0513ddb6c42e4a34773bd7cdb9fdd2fe0be8eda62ba97e0d1667aa1e16c",
+    "mediaFiles": 46
   },
   "primaryProductionGymId": "63db85ef-79e2-459a-b548-c9483818e59f",
   "primaryProductionGymName": "Pump",
   "primaryProductionGymAddress": "Chiang Mai, south side",
   "renameVerified": true,
   "previousEmptyGymArchived": "3503cccb-38e9-48af-854b-7a0d297dc451",
-  "phoneReleased": true
+  "phoneReleased": true,
+  "backupHistory": [
+    {
+      "date": "2026-11-25",
+      "folder": "artifacts/production-backup-2026-11-25-1795579445391",
+      "trainingSha256": "9996cf6223a9d2d6bb6a740111884b65714fcb9122b40f2315bef3afa60a326f",
+      "mediaFiles": 23
+    }
+  ]
 }

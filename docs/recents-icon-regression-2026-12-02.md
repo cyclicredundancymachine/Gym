@@ -26,3 +26,7 @@ scripts/RenderGymIcon.java reproducibly renders the bitmap variants from current
 Final checks passed: 183 core tests (task up to date), app/native-test compilation, Gradle-integrated icon guard, lint 0 errors/30 warnings and whitespace checks. Native tests were compiled, not executed. Log: artifacts/recents-icon-checks-2026-12-02.log. Guard fixture evidence: artifacts/check-icon-guard.cjs (ignored local evidence).
 
 Source correction is complete locally, but exact OEM behavior remains unverified. No new APK was built/uploaded; delivered 0.7.6 does not contain this correction. Source remains uncommitted/unpushed. Next: explicitly requested higher-version APK, then coordinated installation/Recents-list verification with fresh verified backup before data-risk operations. No production or phone data was touched.
+
+## 0.7.8 device checkpoint
+
+The corrected package bitmap/adaptive activity icon regression passed on the phone, and the actual Recents task card visibly showed the mint icon. The exact app-list overlay from Pete's earlier screenshot remains separately pending. See [release 0.7.8](release-0.7.8.md); do not collapse these acceptance states.

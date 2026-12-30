@@ -19,3 +19,7 @@ Rename checks: 188 core tests, 13 Node checks, app/native-test compilation and i
 ## Historical publication
 
 Repository created private on 30 November 2026. Initial source commit 5f53c877a4a269a8c393355a137fbc603b7817ba was independently matched to remote main; the follow-up 08f35b632293e65fcf07061fa5467dc1e922c72e recorded that checkpoint. The earlier public-visibility attempt reached GitHub email identity verification; completion was not verified. Historical creation does not imply current public visibility.
+
+## Direct device release follow-up
+
+0.7.8/code19 was later built and installed on the connected phone with preserved production data and two isolated native tests passing. See [release notes](release-0.7.8.md). No private screenshots, backup files, live training data or APK bytes are added to GitHub. Existing Drive APK remains unchanged.
