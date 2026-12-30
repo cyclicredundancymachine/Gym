@@ -4,7 +4,7 @@ Updated 30 December 2026. Repository: [cyclicredundancymachine/Gym](https://gith
 
 ## Current verification
 
-Source publication: prepared and checked; current upload will be verified against remote main before completion. Last previously published commit was 08f35b632293e65fcf07061fa5467dc1e922c72e. This publication includes all accumulated December fixes, equipment-link correction, rename, source assets, tests and updated documentation.
+Source publication: **verified**. Commit [c20afee](https://github.com/cyclicredundancymachine/Gym/commit/c20afee17a98d5c62beb3bab04877e50842fc3d4) was pushed to main on 30 December 2026; git ls-remote independently matched local HEAD, and connector readback confirmed the remote app_name is Pico:Gym. Last previously published commit was 08f35b632293e65fcf07061fa5467dc1e922c72e. This publication includes all accumulated December fixes, equipment-link correction, rename, source assets, tests and updated documentation.
 
 Public visibility: **still private**, independently read through the GitHub connector on 30 December. The requested settings change was blocked because Computer Use reports URL-policy enforcement is unsupported for the current Windows browser. No browser settings mutation occurred. The GitHub connector has no repository-visibility mutation. Owner action remains required at [repository settings](https://github.com/cyclicredundancymachine/Gym/settings): General → Danger Zone → Change repository visibility → Public. After that, read back repository metadata before claiming public.
 

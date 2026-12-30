@@ -13,3 +13,5 @@ Public source excludes credentials, signing keys, APKs/tooling, attachments, liv
 Rename source checks completed on 30 December 2026: 188 core tests passed, 13 Node checks passed, app/native-test Kotlin compilation passed, icon build guard passed, lint 0 errors/30 warnings and whitespace checks passed. Native tests were compiled, not executed. No APK, phone access or production mutation.
 
 GitHub repository visibility was read back as private. Browser control stopped because URL-policy enforcement is unsupported for the current Windows browser. No visibility change was performed. The owner must use the repository Settings → General → Danger Zone → Change repository visibility → Public; do not claim public until read back. Git source publication proceeds independently.
+
+Source publication verified: commit c20afee17a98d5c62beb3bab04877e50842fc3d4 matched remote main; remote strings.xml independently reads Pico:Gym. Visibility remained private on final connector readback. Only the public-visibility step still requires owner action.

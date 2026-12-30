@@ -776,9 +776,12 @@
       "userAccepted": false,
       "apkBuilt": false,
       "currentSourcePackaged": false,
-      "status": "Renamed and documentation/checks completed. Source publication prepared; public visibility blocked by unsupported browser control and requires owner action.",
+      "status": "Rename, documentation and source publication verified; repository still private. Owner must change visibility because current browser control is unsupported.",
       "evidence": "docs/pico-gym-rename.md",
-      "next": "Publish source/verify remote main, then owner changes repository visibility in GitHub settings; verify public readback."
+      "next": "Owner changes visibility to Public in GitHub settings; then verify metadata readback.",
+      "sourceCommit": "c20afee17a98d5c62beb3bab04877e50842fc3d4",
+      "sourcePublished": true,
+      "publicVisibilityVerified": false
     }
   ]
 }

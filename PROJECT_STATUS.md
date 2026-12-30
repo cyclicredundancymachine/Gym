@@ -1,5 +1,7 @@
 # Pico:Gym — project status
 
+Publication verified 30 December 2026: current source/documents are on GitHub main (source commit c20afee). Repository visibility remains private; owner action in GitHub settings is needed because browser control is unsupported. See docs/github-publication.md.
+
 Updated 2026-12-30. Current product name: Pico:Gym; Android package com.petegym.companion retained.
 
 ## Current source and delivered APK

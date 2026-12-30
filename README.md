@@ -1,5 +1,7 @@
 # Pico:Gym
 
+Publication verified 30 December 2026: current source/documents are on GitHub main (source commit c20afee). Repository visibility remains private; owner action in GitHub settings is needed because browser control is unsupported. See [publication record](docs/github-publication.md).
+
 Pico:Gym is a personal Android gym inventory and workout tracker, previously named Gym Companion. Product name updated 2026-12-30. The existing Android identity remains com.petegym.companion so future signed updates can retain the installed app and its phone-local data.
 
 ## Features
