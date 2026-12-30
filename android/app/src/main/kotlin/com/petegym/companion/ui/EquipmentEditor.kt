@@ -41,8 +41,8 @@ internal data class EquipmentFields(
                 Text("Resistance", style = MaterialTheme.typography.labelLarge)
                 ResistanceButtons(scale, scaleEditable) { scale = it }
                 if (scale == LoadScale.LEVEL) Text("Use Level 0 for bodyweight-only equipment.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("level_zero_hint"))
-                if (!scaleEditable) Text("Finish or discard the workout using this equipment before changing its units.", style = MaterialTheme.typography.bodySmall)
-                if (editing && scale != initial.scale) Text("New units apply to future entries only. Previous results keep their original units; saved load targets are cleared to avoid a wrong-unit starting value.", style = MaterialTheme.typography.bodySmall)
+                if (!scaleEditable) Text("This workout already has values for this equipment. Finish it before changing units; entered values keep their original units.", style = MaterialTheme.typography.bodySmall)
+                if (editing && scale != initial.scale) Text("Previous results and saved targets keep their original units. Old-unit loads will not fill new entries.", style = MaterialTheme.typography.bodySmall)
                 CompactInput(area, { area = it }, "Floor / area (optional)", Modifier.fillMaxWidth().testTag("equipment_area"))
                 CompactInput(notes, { notes = it }, "Notes (optional)", Modifier.fillMaxWidth().testTag("equipment_notes"))
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error) }

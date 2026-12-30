@@ -1,8 +1,17 @@
 # Documentation index
 
-Updated 30 November 2026. Read current documents before historical design or validation records.
+Updated 2026-12-30. Product: Pico:Gym (formerly Gym Companion). Read current documents before historical design or validation records.
 
 ## Current
+
+- [Pico:Gym rename](pico-gym-rename.md)
+- [Equipment-link correction](workout-equipment-link-feedback-2026-12-05.md)
+
+- [Latest release 0.7.7](release-0.7.7.md)
+
+- [Unresolved Recents icon recurrence and prevention](recents-icon-regression-2026-12-02.md)
+
+- [Latest release 0.7.6](release-0.7.6.md)
 
 - [Project overview](../README.md)
 - [Android setup and source checks](../android/README.md)
@@ -13,6 +22,12 @@ Updated 30 November 2026. Read current documents before historical design or val
 - [GitHub publication](github-publication.md)
 
 [Full feedback queue with stable IDs](feedback-queue.json).
+
+- [Large-photo import source update and validation](large-photo-import-2026-12-01.md)
+
+- [Photo analysis queue status](photo-queue-status-2026-12-01.md)
+
+- [Elliptical results, unit correction and icon](elliptical-results-units-icon-2026-12-02.md)
 
 ## Historical evidence
 

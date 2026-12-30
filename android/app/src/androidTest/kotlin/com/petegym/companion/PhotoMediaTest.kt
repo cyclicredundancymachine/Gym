@@ -27,6 +27,49 @@ class PhotoMediaTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
     private val colors = listOf(Color.RED, Color.GREEN, Color.BLUE, Color.YELLOW)
 
+    @Test fun interruptedOriginalStreamDoesNotDamageExistingMedia() {
+        val destination = File(context.cacheDir, "stream-failure-${java.util.UUID.randomUUID()}")
+        try {
+            val store = com.petegym.companion.storage.PrivateMediaFolder(destination)
+            val bytes = "keep exact original".toByteArray()
+            val hash = PortableStore.hash(bytes); val name = "media-$hash.jpg"
+            store.writeNewStream(name) { ByteArrayInputStream(bytes) }
+            val newName = "media-${"a".repeat(64)}.jpg"
+            assertThrows(java.io.IOException::class.java) { store.writeNewStream(newName) {
+                object : java.io.InputStream() { override fun read(): Int = throw java.io.IOException("Interrupted source") }
+            } }
+            assertFalse(File(destination, newName).exists())
+            assertArrayEquals(bytes, store.verifiedFile(name, hash).readBytes())
+        } finally { destination.deleteRecursively() }
+    }
+
+    @Test fun fileBackedImportAboveTwentyMiBPreservesOriginalAndPreparesBoundedAiImage() {
+        val source = fixture(2400, 800, ExifInterface.ORIENTATION_ROTATE_90)
+        val staging = File(context.cacheDir, "staging-${java.util.UUID.randomUUID()}")
+        val destination = File(context.cacheDir, "media-${java.util.UUID.randomUUID()}")
+        try {
+            // Trailing JPEG padding tests encoded size without allocating a huge fixture bitmap.
+            source.appendBytes(ByteArray(21 * 1024 * 1024))
+            PhotoMedia.stagePhoto(context.contentResolver, Uri.fromFile(source), staging, "gym", "Area", false).use { photo ->
+                assertEquals(800, photo.asset.width); assertEquals(2400, photo.asset.height)
+                assertEquals(source.length(), photo.file.length())
+                val store = com.petegym.companion.storage.PrivateMediaFolder(destination)
+                store.writeNewStream(photo.asset.fileName) { photo.file.inputStream() }
+                val saved = store.verifiedFile(photo.asset.fileName, photo.asset.sha256)
+                assertEquals(source.length(), saved.length())
+                val data = PhotoMedia.aiDataUrl(saved)
+                val decoded = Base64.decode(data.substringAfter(','), Base64.NO_WRAP)
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeByteArray(decoded, 0, decoded.size, bounds)
+                assertTrue(bounds.outWidth <= 1600 && bounds.outHeight <= 1600)
+                val originalHash = source.inputStream().use(com.petegym.companion.core.MediaStreams::hash)
+                assertEquals(originalHash, photo.asset.sha256)
+                assertEquals(originalHash, saved.inputStream().use(com.petegym.companion.core.MediaStreams::hash))
+            }
+            assertTrue(staging.listFiles().orEmpty().isEmpty())
+        } finally { source.delete(); staging.deleteRecursively(); destination.deleteRecursively() }
+    }
+
     @Test fun AT09_originalBytesAndOrientedDimensionsSurviveAllExifTransforms() {
         val expected = mapOf(
             ExifInterface.ORIENTATION_NORMAL to listOf(0, 1, 2, 3),

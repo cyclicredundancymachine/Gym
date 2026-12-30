@@ -1,37 +1,36 @@
-# Gym Companion
+# Pico:Gym
 
-Personal Kotlin/Jetpack Compose Android gym companion. Updated 30 November 2026.
-
-Latest delivered Android release: **0.7.5-workout-usability (build 16)**, 29 November 2026. SHA256: e532e735a9e63a4194e4890ad6f396766b15a2de314a8b9d2974d63c1d201930. [APK download](https://drive.google.com/file/d/1zw5vaAhS2qraUZdy-DejRzx7S51O747e/view?usp=drivesdk). Build, app/native-test compilation and lint passed (0 errors/32 warnings). Latest core checkpoint: 166 passing tests; independent report-reader checkpoint: 10 passing tests. Native regressions for the latest changes compiled but were not executed. Delivery does not establish installation or user acceptance. Last independently hash/device-tested install: 0.7.2/code13; Pete later supplied Android App info showing 0.7.3. No independent installation/device verification of 0.7.5.
+Pico:Gym is a personal Android gym inventory and workout tracker, previously named Gym Companion. Product name updated 2026-12-30. The existing Android identity remains com.petegym.companion so future signed updates can retain the installed app and its phone-local data.
 
 ## Features
 
-- Gym/equipment inventory with stable physical-machine identities, locations and original photos.
-- Routines and active workouts with separate movement histories, load/reps/set logging, previous results, rest timers and reminders.
-- Full exercise search, body/category filters and optional confirmed availability in the current gym.
-- Persistent equipment reminders and selected-exercise setup disclosure.
-- Gallery imports without the previous five-photo app cap; compact equipment review, opt-in multifunction movements, reanalysis and explicit cross-photo linking.
-- Connected ChatGPT account discovery/planning and answer-only questions during workouts; editor retention and 24-hour request history.
-- Installed-version label in Settings, field-local validation and compact Finish choices.
+- Gym inventory, equipment locations and photos, with reviewed AI identification and explicit cross-photo links.
+- Exercise search with body/category filters and confirmed availability in the current gym.
+- Saved routines and active workouts with previous results, persistent equipment notes, rest timers and reminders.
+- Elliptical time-only logging and editable, confirmed screenshot references available through Previous.
+- Connected ChatGPT account planning and questions during workouts; retained editor text and recent requests.
+- Safe equipment-unit correction and explicit correction of an exercise's equipment link.
+- Compact review/Finish dialogs, field-local numeric errors and installed version in Settings.
 
-Private source repository: [cyclicredundancymachine/Gym](https://github.com/cyclicredundancymachine/Gym).
+## Source, releases and verification
 
-## Source and documentation
+Current source uses **Pico:Gym** in Android launcher/application labels, task identity, account-registration hints and connection pages. The package, saved file formats and existing account credentials retain their identities. Existing connected-account registrations may keep their server-side old name; reconnecting or changing credentials is not part of this rename.
 
-- Android application: [android/app](android/app).
-- Platform-independent domain/storage rules and tests: [android/core](android/core).
-- [Project status](PROJECT_STATUS.md), [next-agent handoff](NEXT_SESSION_HANDOVER.md), [resume instructions](NEXT_AGENT_PROMPT.md).
-- [Documentation index](docs/README.md), [Android setup](android/README.md), [release notes](docs/release-0.7.5.md).
-- Original requirements remain in Cycling_Gym_Companion; later corrections and current data policy supersede historical directions.
+Latest delivered APK remains **0.7.7-recents-icon (build 18)**, released 2 December 2026 under the former name. [Existing APK download](https://drive.google.com/file/d/1zw5vaAhS2qraUZdy-DejRzx7S51O747e/view?usp=drivesdk). It includes the Recents icon fix and preceding photo/elliptical work. It does **not** contain the later equipment-link repair or Pico:Gym rename. No new APK is authorized by the rename/publication request.
 
-## Development
+Source checks and acceptance limits are in [project status](PROJECT_STATUS.md). Device, OEM Recents, live-model and visual acceptance remain separate from compilation and APK delivery. Last independent installed-hash verification was 0.7.2; a later user screenshot showed 0.7.3. Later delivery is not proof of installation.
 
-Use JDK 21, Android SDK/build tools 36 and the checked-in Gradle 8.13 wrapper. Local Windows tooling can be prepared with scripts/setup-android-toolchain.ps1. See android/README.md for checks that do not package APKs. The default scripts/build-android.ps1 command packages APKs and must only be used with an explicit build request.
+## Development and documentation
 
-The GitHub repository contains source, tests and documentation. Local artifacts, tooling, app credentials, signing keys, screenshots and production backups/media are excluded. APK delivery remains on Drive. A source checkout does not include production training data or the existing signing key; a new checkout's debug APK must not be used as an update to the production app without checking signing identity.
+- [Android setup and source checks](android/README.md), [app source](android/app), [core domain/tests](android/core).
+- [Documentation index](docs/README.md), [project status](PROJECT_STATUS.md), [rename notes](docs/pico-gym-rename.md), [GitHub publication](docs/github-publication.md).
+- [Contributor operating requirements](AGENTS.md), [handoff route](HANDOFF.md).
+- Original requirements remain under Cycling_Gym_Companion with their original bytes/checksums; historical documents and release filenames retain the names used at that time.
 
-## Data and operating rules
+Repository: [cyclicredundancymachine/Gym](https://github.com/cyclicredundancymachine/Gym). The product name is Pico:Gym; the existing repository URL and workspace path are retained. Public visibility has been requested; see the publication record for verified state.
 
-Production training data is non-disposable. Read [DATA_PRESERVATION_POLICY.json](DATA_PRESERVATION_POLICY.json) before phone work. Preserve Pump and every associated machine, original photo, routine, workout, set and draft. No reset, uninstall, downgrade or destructive replacement without fresh specific authorization. Phone access is released: coordinate a new window and independently verify a fresh recoverable training JSON/original-media backup before installation or other data-risk operations. Exclude credential storage from backups.
+## Data protection
 
-Phone-local atomic saves are authoritative. Shared folders are one-way desktop/web report copies after Finish or a manual update; synchronization must not block input. No automatic APK builds/uploads: each requires Pete's explicit request. Camera capture is on hold, cardio/duration logging is a future phase, and AI editing existing workouts is Phase 2.
+Phone-local atomic JSON saves are authoritative. Shared folders receive one-way report copies after Finish or a manual update. Synchronization must not block ordinary input. Preserve all user training data, equipment, original media, routines, sets, history and drafts. Follow [DATA_PRESERVATION_POLICY.json](DATA_PRESERVATION_POLICY.json) before phone work. Agent phone access requires a newly coordinated window and a fresh independently verified recoverable JSON/original-media backup before installation or other data-risk operations. No reset, uninstall, downgrade or destructive replacement without fresh specific authorization.
+
+Credentials, signing keys, tooling, APKs, screenshots, backups and live training/media are excluded from source publication. A checkout is not a production backup and does not include the production update signing key. APK builds/uploads require an explicit request; no phone access is implied by source publication.

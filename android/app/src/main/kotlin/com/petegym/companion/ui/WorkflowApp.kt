@@ -72,6 +72,8 @@ private data class EntryForm(val title: String, val labels: List<String>, val in
     var pickerPermanent by remember(s.draft?.id) { mutableStateOf(false) }
     var catalogueInitial by remember { mutableStateOf(EquipmentFields()) }
     var editingId by remember { mutableStateOf<String?>(null) }
+    var unitsItemId by remember { mutableStateOf<String?>(null) }
+    var correctItemId by remember { mutableStateOf<String?>(null) }
     var importDialog by remember { mutableStateOf(false) }
     var importArea by remember { mutableStateOf("") }
     var importSample by remember { mutableStateOf(false) }
@@ -200,10 +202,18 @@ private data class EntryForm(val title: String, val labels: List<String>, val in
                             Text(item.exerciseName, style = MaterialTheme.typography.titleLarge)
                             val previous = GymDomain.previous(s, item.equipmentId, item.exerciseId)
                             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("${item.equipmentName} · ${unit(item.scale)}", style = MaterialTheme.typography.bodySmall)
+                                Text(if (item.durationOnly) item.equipmentName else "${item.equipmentName} · ${unit(item.scale)}", style = MaterialTheme.typography.bodySmall)
                                 Text(dateLabel(previous.firstOrNull()?.completedAt), style = MaterialTheme.typography.bodySmall)
                             }
                             WorkoutEquipmentNotes(c, item, ready)
+                            if (item.durationOnly) {
+                                item.sets.forEachIndexed { i, row -> DurationEditor(c, item, row, i, ready, idle) }
+                                EllipticalActions(c, item, idle)
+                            } else {
+                            if (EllipticalLogging.matches(item.equipmentName, item.exerciseName)) {
+                                Text("This existing draft keeps its entered strength values. New elliptical entries use time only.", style = MaterialTheme.typography.bodySmall)
+                                if (item.sets.all { it.load.isBlank() && it.reps.isBlank() && it.completedAt == null }) TextButton(onClick = { c.change { GymDomain.useEllipticalTime(it, item.id) } }, enabled = idle) { Text("Log time instead") }
+                            }
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                                 Text("SET", Modifier.width(36.dp), style = MaterialTheme.typography.labelSmall)
                                 Text("PREVIOUS", Modifier.weight(1f), style = MaterialTheme.typography.labelSmall)
@@ -212,17 +222,20 @@ private data class EntryForm(val title: String, val labels: List<String>, val in
                                 Spacer(Modifier.width(48.dp))
                             }
                             item.sets.forEachIndexed { i, row -> SetEditor(c, item, row, i, ready, idle, previous.getOrNull(i)) }
+                            }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                                TextButton(onClick = { c.addWorkoutSet(item.id) }, enabled = idle, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Add set") }
+                                TextButton(onClick = { c.addWorkoutSet(item.id) }, enabled = idle, contentPadding = PaddingValues(horizontal = 4.dp)) { Text(if (item.durationOnly) "Add interval" else "Add set") }
                                 TextButton(onClick = { removal = item.id }, enabled = idle, contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Remove exercise") }
                                 TextButton(onClick = { locateId = item.equipmentId }, contentPadding = PaddingValues(horizontal = 4.dp), modifier = Modifier.testTag("locate_${item.equipmentId}")) { Text("Locate") }
-                                val canRecall = previous.all { it.scale == item.scale } && item.sets.withIndex().any { (index,row) -> row.completedAt == null && (row.load.isBlank() || row.reps.isBlank()) && previous.getOrNull(index) != null }
+                                if (!item.durationOnly) TextButton(onClick = { unitsItemId = item.id }, enabled = idle, contentPadding = PaddingValues(horizontal = 4.dp), modifier = Modifier.testTag("change_workout_units")) { Text("Change units") }
+                                TextButton(onClick = { correctItemId = item.id }, enabled = idle, contentPadding = PaddingValues(horizontal = 4.dp), modifier = Modifier.testTag("correct_workout_equipment_${item.id}")) { Text("Correct equipment") }
+                                val canRecall = !item.durationOnly && previous.all { it.scale == item.scale } && item.sets.withIndex().any { (index,row) -> row.completedAt == null && (row.load.isBlank() || row.reps.isBlank()) && previous.getOrNull(index) != null }
                                 if (canRecall) TextButton(onClick = { c.change { GymDomain.usePreviousValues(it,item.id) } },enabled = idle,contentPadding = PaddingValues(horizontal = 4.dp)) { Text("Use previous") }
                             }
                         } } }
                         Button(onClick = { picker = true }, enabled = idle) { Text("Add exercise") }
                         Text("Only checked sets are completed results. Unchecked exercises stay in the saved routine.", style = MaterialTheme.typography.bodySmall)
-                        Text("Checking a set starts rest: 60s between sets, 120s after the final planned set. Sound warns at 5s remaining.", style = MaterialTheme.typography.bodySmall)
+                        Text("Checking a strength set starts rest: 60s between sets, 120s after the final planned set. Sound warns at 5s remaining.", style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 else -> {
@@ -232,6 +245,12 @@ private data class EntryForm(val title: String, val labels: List<String>, val in
         }
     }
     form?.let { f -> FormDialog(f, { form = null }, c.error) { if (f.save(it)) form = null } }
+    unitsItemId?.let { id -> s.draft?.items?.find { it.id == id }?.let { item ->
+        WorkoutUnitsDialog(c, item, { unitsItemId = null }, { unitsItemId = null; correctItemId = item.id })
+    } }
+    correctItemId?.let { id -> s.draft?.items?.find { it.id == id }?.let { item ->
+        WorkoutEquipmentCorrection(c, item) { correctItemId = null }
+    } }
     if (equipmentCatalogue) EquipmentCatalogueDialog(onChoose = { entry ->
         catalogueInitial = if (entry == null) EquipmentFields() else EquipmentFields(entry.name, entry.name, scale = entry.suggestedScale, bodyArea = entry.bodyArea, category = entry.category)
         editingId = null; editEquipment = true
@@ -243,7 +262,7 @@ private data class EntryForm(val title: String, val labels: List<String>, val in
             initial = remember(editingId, c.generation, catalogueInitial) { machine?.let { EquipmentFields(it.name, movement?.name.orEmpty(), it.notes, it.area, it.scale) } ?: catalogueInitial },
             editing = machine != null,
             sharedExerciseCount = if (machine == null) 1 else s.equipment.count { it.exerciseId == machine.exerciseId },
-            scaleEditable = machine == null || s.draft?.items?.none { it.equipmentId == machine.id } != false,
+            scaleEditable = machine == null || GymDomain.canChangeEquipmentScale(s, machine.id),
             error = c.error,
             saveLabel = if (catalogueForWorkout) "Add to workout" else "Save",
             onSave = { value -> c.change { state ->
@@ -336,6 +355,7 @@ private data class EntryForm(val title: String, val labels: List<String>, val in
         galleryPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
     })
     reviewPhotoId?.let { id -> PhotoReviewDialog(c, id, onReviewPhoto = { reviewPhotoId = it }) { reviewPhotoId = null } }
+    EllipticalScreenshotReview(c)
     machinePhoto?.let { region -> MachinePhotoDialog(c, region) { machinePhoto = null } }
     if (machinePhoto == null) locateId?.let { id -> s.equipment.find { it.id == id }?.let { machine ->
         MachineLocationDialog(machine, s.gyms.find { it.id == machine.gymId }?.name.orEmpty(),

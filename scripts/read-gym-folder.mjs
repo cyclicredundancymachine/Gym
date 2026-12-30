@@ -36,13 +36,36 @@ function validate(s) {
       [m.exerciseId, ...(m.additionalExerciseIds ?? [])].includes(id) && typeof text === 'string' && text.length <= 500), 'Invalid exercise setup');
     check(m.workoutNotes == null || (typeof m.workoutNotes === 'string' && m.workoutNotes.length <= 4000), 'Invalid equipment workout notes');
   }
+  function timeRows(item) {
+    check(item.durationOnly === undefined || typeof item.durationOnly === 'boolean', 'Invalid duration mode');
+    if (item.loadScale != null) check(['LB', 'KG', 'LEVEL'].includes(item.loadScale), 'Invalid target units');
+    for (const row of item.sets) {
+      if (item.durationOnly) {
+        check((row.load ?? '') === '' && (row.reps ?? '') === '', 'Time entry contains strength values');
+        check(row.durationSeconds == null || (Number.isInteger(row.durationSeconds) && row.durationSeconds >= 1 && row.durationSeconds <= 86400), 'Invalid duration');
+        check(row.completedAt == null || row.durationSeconds != null, 'Completed duration missing');
+      } else check(row.durationSeconds == null, 'Strength entry contains duration');
+    }
+  }
   for (const r of s.routines) {
     check(gymIds.has(r.gymId), 'Invalid routine gym');
     for (const item of r.items) check(machines.get(item.equipmentId)?.gymId === r.gymId && [machines.get(item.equipmentId)?.exerciseId, ...(machines.get(item.equipmentId)?.additionalExerciseIds ?? [])].includes(item.exerciseId) && !machines.get(item.equipmentId)?.archived, 'Invalid routine equipment');
+    r.items.forEach(timeRows);
   }
   for (const session of [...s.sessions, ...(s.draft ? [s.draft] : [])]) {
     check(gymIds.has(session.gymId) && routines.get(session.routineId)?.gymId === session.gymId, 'Invalid session reference');
     for (const item of session.plan ?? session.items) check(machines.get(item.equipmentId)?.gymId === session.gymId && [machines.get(item.equipmentId)?.exerciseId, ...(machines.get(item.equipmentId)?.additionalExerciseIds ?? [])].includes(item.exerciseId), 'Invalid session equipment');
+    (session.plan ?? session.items).forEach(timeRows);
+    if (session !== s.draft) for (const item of session.plan.filter(i => i.durationOnly)) {
+      for (const planned of item.sets.filter(r => r.completedAt != null)) {
+        check(session.completed.some(r => r.id === planned.id && r.sessionItemId === item.id && r.durationSeconds === planned.durationSeconds && r.completedAt === planned.completedAt && r.load === '' && r.reps === ''), 'Completed duration missing or inconsistent');
+      }
+    }
+    for (const row of session.completed ?? []) if (row.durationSeconds != null) {
+      const item = session.plan.find(i => i.id === row.sessionItemId);
+      const planned = item?.sets.find(r => r.id === row.id);
+      check(item?.durationOnly && planned?.completedAt === row.completedAt && planned?.durationSeconds === row.durationSeconds && row.load === '' && row.reps === '', 'Completed duration differs from plan');
+    }
     if (session === s.draft) check(session.items.every(item => !machines.get(item.equipmentId)?.archived), 'Active workout contains removed equipment');
   }
   const photos = s.photos ?? [], regions = s.regions ?? [], proposals = s.candidates ?? [];
@@ -54,7 +77,23 @@ function validate(s) {
     const t = s.rest;
     check(s.schemaVersion >= 2 && typeof t.id === 'string' && t.id && ['RUNNING','PAUSED','FINISHED','INTERRUPTED'].includes(t.mode), 'Invalid rest mode');
     check(['BETWEEN_SETS','BETWEEN_EXERCISES'].includes(t.kind) && Number.isSafeInteger(t.remainingMillis) && t.remainingMillis >= 0 && Number.isSafeInteger(t.deadlineElapsed) && t.deadlineElapsed >= 0 && Number.isSafeInteger(t.bootCount) && t.bootCount >= 0 && typeof t.warned === 'boolean', 'Invalid rest clock');
-    check(s.draft?.id === t.sessionId && s.draft.items.some(i => i.id === t.itemId && i.sets.some(r => r.id === t.setId && r.completedAt != null)), 'Rest source not checked');
+    check(s.draft?.id === t.sessionId && s.draft.items.some(i => !i.durationOnly && i.id === t.itemId && i.sets.some(r => r.id === t.setId && r.completedAt != null)), 'Rest source not checked');
+  }
+  const results = s.ellipticalResults ?? [];
+  const resultKeys = new Set(['duration','energy','distance','effort','averageHeartRate','maximumHeartRate','cardioLoad','zoneMinutes','peak','vigorous','moderate','light','startTime','endTime']);
+  check(Array.isArray(results) && new Set(results.map(r => r.id)).size === results.length, 'Invalid elliptical results');
+  for (const result of results) {
+    const r = result.reading;
+    check(typeof result.id === 'string' && result.id && /^[a-f0-9]{64}$/.test(result.sourceSha256) && typeof result.sourceModel === 'string' && result.sourceModel.length >= 1 && result.sourceModel.length <= 200 && Number.isFinite(Date.parse(result.savedAt)), 'Invalid screenshot provenance');
+    check(r?.activity?.toLowerCase() === 'elliptical' && typeof r.device === 'string' && r.device.length <= 120 && typeof r.displayedDate === 'string' && r.displayedDate.length <= 120, 'Invalid elliptical reading');
+    check(r.workoutDate === '' || (/^\d{4}-\d{2}-\d{2}$/.test(r.workoutDate) && Number.isFinite(Date.parse(r.workoutDate)) && new Date(r.workoutDate).toISOString().slice(0,10) === r.workoutDate), 'Invalid screenshot date');
+    check(r.values && !Array.isArray(r.values) && Object.entries(r.values).every(([k,v]) => resultKeys.has(k) && typeof v === 'string' && v.length <= 120) && Object.values(r.values).some(v => v.trim()), 'Invalid screenshot values');
+    const duration = r.values.duration?.trim();
+    if (duration) {
+      check(/^\d{1,4}(:\d{2})?$/.test(duration), 'Invalid screenshot duration');
+      const [m, sec = 0] = duration.split(':').map(Number);
+      check(sec < 60 && m*60+sec >= 1 && m*60+sec <= 86400, 'Invalid screenshot duration');
+    }
   }
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/heif': 'heif' };
   for (const p of photos) {

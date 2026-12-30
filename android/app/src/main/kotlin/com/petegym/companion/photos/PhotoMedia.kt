@@ -18,6 +18,10 @@ import com.petegym.companion.core.PhotoAsset
 import com.petegym.companion.core.PhotoBox
 import com.petegym.companion.core.PhotoDomain
 import com.petegym.companion.core.PortableStore
+import java.io.File
+import java.io.FilterInputStream
+import java.io.IOException
+import com.petegym.companion.core.MediaStreams
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
@@ -31,12 +35,48 @@ import kotlin.math.roundToInt
 data class ImportedPhoto(val asset: PhotoAsset, val bytes: ByteArray)
 
 /** The working folder receives the exact gallery bytes; previews and AI JPEGs are derived in memory. */
+class PhotoSelectionException(message: String, cause: Throwable? = null) : Exception(message, cause)
+data class StagedPhoto(val asset: PhotoAsset, val file: File) : java.io.Closeable {
+    override fun close() { file.delete() }
+}
 object PhotoMedia {
-    private const val MAX_BYTES = 20 * 1024 * 1024
+    /** Stage exact original bytes on disk; bitmap allocation is bounded independently of file size. */
+    fun stagePhoto(resolver: ContentResolver, uri: Uri, cache: File, gymId: String, area: String, sample: Boolean): StagedPhoto {
+        require(gymId.isNotBlank())
+        cache.mkdirs()
+        val file = File.createTempFile("gallery-import-", ".tmp", cache)
+        try {
+            val input = try { resolver.openInputStream(uri) ?: throw IOException("Unreadable gallery selection") }
+                catch (e: Exception) { throw PhotoSelectionException("Cannot read this gallery photo.", e) }
+            val hash = input.use { source -> file.outputStream().use { output ->
+                val checked = object : FilterInputStream(source) {
+                    override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+                        try { super.read(buffer, offset, length) } catch (e: IOException) { throw PhotoSelectionException("Cannot read this gallery photo.", e) }
+                }
+                try { MediaStreams.copy(checked, output) }
+                catch (e: IllegalArgumentException) { throw PhotoSelectionException(e.message.orEmpty(), e) }
+            } }
+            val decoded = try { decode(file, PREVIEW_EDGE) }
+                catch (e: Exception) { throw PhotoSelectionException(e.message ?: "Unsupported or damaged photo.", e) }
+            decoded.bitmap.recycle()
+            val extension = PhotoDomain.mimeExtensions.getValue(decoded.mimeType)
+            return StagedPhoto(PhotoAsset(UUID.randomUUID().toString(), gymId, "media-$hash.$extension", hash,
+                decoded.mimeType, decoded.width, decoded.height, area.trim(), Instant.now().toString(), sample), file)
+        } catch (e: Exception) { file.delete(); throw e }
+    }
+    fun normalizedBitmap(file: File): Bitmap = decode(file, PREVIEW_EDGE).bitmap
+    fun aiDataUrl(file: File): String = jpegDataUrl(decode(file, AI_EDGE).bitmap)
+    fun aiReferenceDataUrl(file: File, box: PhotoBox): String {
+        PhotoDomain.validateBox(box)
+        return referenceDataUrl(decode(file, AI_EDGE).bitmap, box)
+    }
+
+    private const val MAX_IN_MEMORY_BYTES = 20 * 1024 * 1024
     private const val PREVIEW_EDGE = 2048
     private const val AI_EDGE = 1600
     private const val MAX_PIXELS = 250_000_000L
 
+    /** Small-file compatibility API; production gallery imports use stagePhoto and File overloads. */
     fun importPhoto(resolver: ContentResolver, uri: Uri, gymId: String, area: String, sample: Boolean): ImportedPhoto {
         require(gymId.isNotBlank()) { "Select a gym before importing a photo." }
         val bytes = resolver.openInputStream(uri)?.use { source ->
@@ -45,7 +85,7 @@ object PhotoMedia {
             while (true) {
                 val count = source.read(buffer)
                 if (count < 0) break
-                require(output.size().toLong() + count <= MAX_BYTES) { "Choose a photo smaller than 20 MiB." }
+                require(output.size().toLong() + count <= MAX_IN_MEMORY_BYTES) { "Choose a photo smaller than 20 MiB." }
                 output.write(buffer, 0, count)
             }
             output.toByteArray()
@@ -63,7 +103,9 @@ object PhotoMedia {
 
     /** Only this bounded, metadata-free derivative is sent after the app's explicit photo consent. */
     fun aiDataUrl(bytes: ByteArray): String {
-        val bitmap = decode(bytes, AI_EDGE).bitmap
+        return jpegDataUrl(decode(bytes, AI_EDGE).bitmap)
+    }
+    private fun jpegDataUrl(bitmap: Bitmap): String {
         try {
             val output = ByteArrayOutputStream()
             require(bitmap.compress(Bitmap.CompressFormat.JPEG, 85, output)) { "Cannot prepare this photo for analysis." }
@@ -76,7 +118,9 @@ object PhotoMedia {
     /** A bounded derivative with context and an explicit reference outline; originals are untouched. */
     fun aiReferenceDataUrl(bytes: ByteArray, box: PhotoBox): String {
         PhotoDomain.validateBox(box)
-        val source = decode(bytes, AI_EDGE).bitmap
+        return referenceDataUrl(decode(bytes, AI_EDGE).bitmap, box)
+    }
+    private fun referenceDataUrl(source: Bitmap, box: PhotoBox): String {
         try {
             val marginX = max(.04f, box.width * .18f)
             val marginY = max(.04f, box.height * .18f)
@@ -136,17 +180,25 @@ object PhotoMedia {
     private data class Decoded(val bitmap: Bitmap, val mimeType: String, val width: Int, val height: Int)
 
     private fun decode(bytes: ByteArray, edge: Int): Decoded {
-        require(bytes.isNotEmpty() && bytes.size <= MAX_BYTES) { "Choose a readable photo smaller than 20 MiB." }
+        require(bytes.isNotEmpty() && bytes.size <= MAX_IN_MEMORY_BYTES) { "Choose a readable photo smaller than 20 MiB." }
         return if (Build.VERSION.SDK_INT >= 28) decodeModern(bytes, edge) else decodeLegacy(bytes, edge)
     }
 
+    private fun decode(file: File, edge: Int): Decoded {
+        require(file.length() in 1..MediaStreams.MAX_ORIGINAL_BYTES) { "Choose a readable photo up to 512 MiB." }
+        return if (Build.VERSION.SDK_INT >= 28) decodeModern(ImageDecoder.createSource(file), edge) else decodeLegacy(null, edge, file)
+    }
+
     @androidx.annotation.RequiresApi(28)
-    private fun decodeModern(bytes: ByteArray, edge: Int): Decoded {
+    private fun decodeModern(bytes: ByteArray, edge: Int): Decoded = decodeModern(ImageDecoder.createSource(ByteBuffer.wrap(bytes)), edge)
+
+    @androidx.annotation.RequiresApi(28)
+    private fun decodeModern(source: ImageDecoder.Source, edge: Int): Decoded {
         var mime = ""
         var width = 0
         var height = 0
         // ImageDecoder applies EXIF rotation/mirroring before reporting and scaling its image size.
-        val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes))) { decoder, info, _ ->
+        val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             width = info.size.width
             height = info.size.height
             mime = info.mimeType
@@ -159,12 +211,12 @@ object PhotoMedia {
         return Decoded(bitmap, mime, width, height)
     }
 
-    private fun decodeLegacy(bytes: ByteArray, edge: Int): Decoded {
+    private fun decodeLegacy(bytes: ByteArray?, edge: Int, file: File? = null): Decoded {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (file != null) BitmapFactory.decodeFile(file.path, bounds) else BitmapFactory.decodeByteArray(bytes!!, 0, bytes.size, bounds)
         val mime = bounds.outMimeType.orEmpty()
         checkHeader(mime, bounds.outWidth, bounds.outHeight)
-        val orientation = ByteArrayInputStream(bytes).use { source ->
+        val orientation = (file?.inputStream() ?: ByteArrayInputStream(bytes!!)).use { source ->
             ExifInterface(source).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
         }
         val swaps = orientation in setOf(ExifInterface.ORIENTATION_TRANSPOSE, ExifInterface.ORIENTATION_ROTATE_90,
@@ -178,7 +230,7 @@ object PhotoMedia {
             inPreferredConfig = Bitmap.Config.ARGB_8888
             inScaled = false
         }
-        val encoded = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)) { "Cannot decode this photo." }
+        val encoded = requireNotNull(if (file != null) BitmapFactory.decodeFile(file.path, options) else BitmapFactory.decodeByteArray(bytes!!, 0, bytes.size, options)) { "Cannot decode this photo." }
         val matrix = Matrix().apply {
             when (orientation) {
                 ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> setScale(-1f, 1f)

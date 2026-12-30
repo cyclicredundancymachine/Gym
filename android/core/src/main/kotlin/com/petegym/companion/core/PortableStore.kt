@@ -12,6 +12,8 @@ interface FolderAccess {
     fun exists(name: String): Boolean = name in names()
     fun read(name: String): ByteArray
     fun writeNew(name: String, bytes: ByteArray)
+    fun openRead(name: String): java.io.InputStream = java.io.ByteArrayInputStream(read(name))
+    fun writeNewStream(name: String, source: () -> java.io.InputStream) = source().use { writeNew(name, it.readBytes()) }
 }
 
 @Serializable
@@ -113,7 +115,7 @@ class PortableStore(private val folder: FolderAccess,
             require(validName(it.fileName) && it.fileName.startsWith("media-${it.sha256}.") &&
                 Regex("[a-f0-9]{64}").matches(it.sha256)) { "Invalid media reference." }
             if (it !in verified) {
-                require(hash(folder.read(it.fileName)) == it.sha256) { "Media checksum mismatch: ${it.fileName}" }
+                require(folder.openRead(it.fileName).use(MediaStreams::hash) == it.sha256) { "Media checksum mismatch: ${it.fileName}" }
                 verified += it
             }
         }

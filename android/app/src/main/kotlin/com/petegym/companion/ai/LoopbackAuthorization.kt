@@ -76,9 +76,9 @@ internal class LoopbackAuthorization(private val cancellation: RequestCancellati
 
     private fun respond(socket: Socket, status: Int) {
         val instruction = if (diagnosticBrowserWait)
-            "Connection test only. Leave this page open for at least 35 seconds, then return to Gym Companion for the result."
-        else "Return to Gym Companion. The app will show the sign-in result."
-        val body = "<!doctype html><html><head><meta name=\"referrer\" content=\"no-referrer\"><title>Gym Companion</title></head><body>$instruction</body></html>".toByteArray(Charsets.UTF_8)
+            "Connection test only. Leave this page open for at least 35 seconds, then return to Pico:Gym for the result."
+        else "Return to Pico:Gym. The app will show the sign-in result."
+        val body = "<!doctype html><html><head><meta name=\"referrer\" content=\"no-referrer\"><title>Pico:Gym</title></head><body>$instruction</body></html>".toByteArray(Charsets.UTF_8)
         val reason = when (status) { 200 -> "OK"; 404 -> "Not Found"; else -> "Bad Request" }
         val header = "HTTP/1.1 $status $reason\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${body.size}\r\nConnection: close\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'; frame-ancestors 'none'\r\n\r\n"
         runCatching { socket.getOutputStream().apply { write(header.toByteArray(Charsets.US_ASCII)); write(body); flush() } }

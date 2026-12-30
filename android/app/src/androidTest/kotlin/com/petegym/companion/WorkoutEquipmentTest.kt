@@ -61,6 +61,87 @@ class WorkoutEquipmentTest {
     @Test fun catalogueAdditionRegistersMachineInGymAndAddsOnlyToToday() = addFromCatalogue(false)
     @Test fun catalogueAdditionCanAlsoUpdateSavedRoutine() = addFromCatalogue(true)
 
+    @Test fun latUnitsIdentifySharedCalfLinkAndCorrectionRegistersSeparateEquipment() {
+        compose.onNodeWithText("Close").performClick()
+        compose.runOnIdle { controller.change { s ->
+            var added = GymDomain.addEquipment(s, "Calf equipment", "Calf raise", LoadScale.LB)
+            val machine = added.equipment.single()
+            added = GymDomain.addEquipmentExercise(added, machine.id, "Lat pulldown")
+            added = GymDomain.addToSession(added, machine.id, true)
+            GymDomain.addToSession(added, machine.id, true, added.exercises.first { it.name == "Lat pulldown" }.id)
+        } }
+        compose.waitUntil(10_000) { controller.pending == 0 }
+        val before = controller.state; val calf = before.draft!!.items.first()
+        compose.onAllNodesWithTag("change_workout_units")[1].performScrollTo().performClick()
+        compose.onNodeWithText("Units for Lat pulldown").assertExists()
+        compose.onNodeWithText("Equipment: Calf equipment").assertExists()
+        compose.onNodeWithTag("correct_equipment_from_units").performClick()
+        compose.onNodeWithTag("correct_equipment_new").performScrollTo().performClick()
+        compose.onNodeWithTag("correct_equipment_name").performScrollTo().performTextInput("Actual lat machine")
+        compose.onNodeWithTag("scale_level").performScrollTo().performClick()
+        compose.onNodeWithTag("correct_equipment_routine").performScrollTo().performClick()
+        compose.onNodeWithTag("confirm_equipment_correction").performClick()
+        compose.waitUntil(10_000) { controller.pending == 0 && controller.state.equipment.size == 2 }
+        compose.runOnIdle {
+            val saved = LiveTrainingStore(PrivateTrainingFile(File(folder, "training-live.json"))).load()!!
+            assertEquals(calf, saved.draft!!.items.first())
+            assertEquals("Actual lat machine", saved.draft!!.items.last().equipmentName)
+            assertEquals(LoadScale.LEVEL, saved.draft!!.items.last().scale)
+            assertEquals(saved.equipment.last().id, saved.routines.single().items.last().equipmentId)
+            assertEquals(before.sessions, saved.sessions)
+        }
+    }
+
+    @Test fun ellipticalTimePersistsWithoutStrengthFieldsOrRestAndPreviousShowsConfirmedReference() {
+        compose.onNodeWithText("Close").performClick()
+        compose.runOnIdle { controller.change { s ->
+            val added = GymDomain.addEquipment(s, "Fixture elliptical", "Elliptical", LoadScale.LEVEL)
+            val timed = GymDomain.addToSession(added, added.equipment.single().id, true)
+            EllipticalResults.save(timed, EllipticalResult("fixture-reference", timed.draft!!.startedAt, "a".repeat(64), "fixture-model",
+                EllipticalReading(device = "Fixture watch", values = mapOf("duration" to "21:15", "energy" to "123"))))
+        } }
+        compose.waitUntil(10_000) { controller.pending == 0 }
+        val item = controller.state.draft!!.items.single(); val row = item.sets.single()
+        val field = compose.onNodeWithTag("duration_${row.id}")
+        field.performScrollTo().performTextInput("0")
+        compose.onNodeWithText("Enter a duration between 1 second and 24 hours.").assertExists()
+        compose.runOnIdle { assertNull(controller.state.draft!!.items.single().sets.single().durationSeconds); assertNull(controller.error) }
+        field.performTextReplacement("21:15")
+        compose.onNodeWithTag("duration_complete_${row.id}").performScrollTo().performClick()
+        compose.waitUntil(10_000) { controller.pending == 0 }
+        compose.runOnIdle {
+            val saved = LiveTrainingStore(PrivateTrainingFile(File(folder, "training-live.json"))).load()!!
+            val result = saved.draft!!.items.single().sets.single()
+            assertEquals(1275, result.durationSeconds); assertNotNull(result.completedAt)
+            assertEquals("", result.load); assertEquals("", result.reps); assertNull(saved.rest)
+        }
+        compose.onNodeWithTag("elliptical_previous").performScrollTo().performClick()
+        compose.onNodeWithText("Latest confirmed screenshot · any elliptical").assertExists()
+        compose.onNodeWithText("Energy (kcal): 123").assertExists()
+        compose.onNodeWithText("Workout date not specified").assertExists()
+    }
+
+    @Test fun workoutUnitCorrectionUpdatesAnUntouchedEntryAndKeepsExistingTargets() {
+        compose.onNodeWithText("Close").performClick()
+        compose.runOnIdle { controller.change { s ->
+            val added = GymDomain.addEquipment(s, "Fixture press", "Press", LoadScale.LEVEL)
+            GymDomain.addToSession(added, added.equipment.single().id, true)
+        } }
+        compose.waitUntil(10_000) { controller.pending == 0 }
+        val targets = controller.state.routines.single().items.single().sets
+        compose.onNodeWithTag("change_workout_units").performScrollTo().performClick()
+        compose.onNodeWithTag("scale_kg").performScrollTo().performClick()
+        compose.onNodeWithTag("save_equipment").performScrollTo().performClick()
+        compose.waitUntil(10_000) { controller.pending == 0 }
+        compose.runOnIdle {
+            val saved = LiveTrainingStore(PrivateTrainingFile(File(folder, "training-live.json"))).load()!!
+            assertEquals(LoadScale.KG, saved.equipment.single().scale)
+            assertEquals(LoadScale.KG, saved.draft!!.items.single().scale)
+            assertEquals(targets, saved.routines.single().items.single().sets)
+            assertEquals(LoadScale.LEVEL, saved.routines.single().items.single().loadScale)
+        }
+    }
+
     @Test fun newMovementUsesExistingPhysicalMachineAndLeavesPrimaryHistoryKeyIntact() {
         compose.runOnIdle { controller.change { GymDomain.addEquipment(it,"Cable station","Cable exercises",LoadScale.LB) } }
         compose.waitUntil(10_000) { controller.pending == 0 }

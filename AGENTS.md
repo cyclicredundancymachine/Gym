@@ -1,4 +1,6 @@
-# Project operating requirements
+# Pico:Gym project operating requirements
+
+Current handoff: [HANDOFF.md](HANDOFF.md), routing to the single canonical NEXT_SESSION_HANDOVER.md. Product name changed from Gym Companion; package/storage identities remain stable. Historical release names remain historical.
 
 ## Model and reasoning-level checkpoints
 
@@ -22,7 +24,10 @@
 
 ## Ongoing feedback
 
-- Pete's clarification: defer means keep an item active at the bottom of the work list. Only an explicit hold or pause suspends work; camera capture remains on hold and cardio remains a future phase.
+- **Icon regression prevention, 2 December 2026:** Read docs/photo-analysis-icon-2026-11-24.md and docs/recents-icon-regression-2026-12-02.md before any icon change or APK release involving icons. Audit application icon, roundIcon, activity/launcher icon, TaskDescription and all density-specific raster/adaptive/monochrome resources for stale artwork. Verify the packaged resource paths. Launcher artwork or a vector preview does not verify the OEM Recents app-list overlay. Keep that exact surface explicitly pending until observed on the phone; track launcher, task-card and Recents app-list separately. Never mark this recurring issue resolved from compilation or resource inspection alone. Coordinate phone access and preserve all data; no reset/uninstall as an icon-cache workaround.
+- Gradle preBuild runs verifyPackageIcons to catch stale raster artwork and incorrect package/round/activity bindings. Regenerate with `java scripts/RenderGymIcon.java` from the repository root after vector edits; do not bypass this guard to ship inconsistent assets. This guard is a source/resource check, not proof of OEM Recents acceptance.
+
+- Pete's clarification: defer means keep an item active at the bottom of the work list. Only an explicit hold or pause suspends work; camera capture remains on hold and broader cardio remains a future phase; Pete explicitly requested elliptical duration/screenshot references on 2 December.
 
 - Treat new feedback and requests during active work as additions to the current work list, not requests to stop or discard existing work, unless Pete explicitly says otherwise. Retain all numbered items, group related work efficiently, and keep each item's implementation and verification status clear.
 - While Pete is using the phone, work locally without ADB, phone inspection/control or installation. Coordinate the next phone session explicitly.

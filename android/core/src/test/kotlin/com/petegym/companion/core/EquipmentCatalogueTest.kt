@@ -27,7 +27,7 @@ class EquipmentCatalogueTest {
         assertTrue(EquipmentCatalogue.search(areas = setOf("Legs"), kinds = setOf("Cardio")).isEmpty())
     }
     @Test fun unsupportedLoggingIsExplicitAndBrowsingNeverCreatesGymEquipment() {
-        assertTrue(EquipmentCatalogue.search(kinds = setOf("Cardio", "Duration")).all { !it.loggingSupported })
+        assertTrue(EquipmentCatalogue.search(kinds = setOf("Cardio", "Duration")).all { it.loggingSupported == it.name.equals("Elliptical", true) })
         assertTrue(EquipmentCatalogue.search(kinds = setOf("Bodyweight")).all { it.suggestedScale == LoadScale.LEVEL })
         val state = GymState()
         EquipmentCatalogue.search("bench")

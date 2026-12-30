@@ -59,7 +59,7 @@ class ChatGptClient(context: Context) {
                     .appendQueryParameter("nonce", attempt.nonce)
                     .appendQueryParameter("code_challenge_method", "S256")
                     .appendQueryParameter("code_challenge", attempt.challenge)
-                if (registration == null) uri.appendQueryParameter("agent_name_hint", "Gym Companion")
+                if (registration == null) uri.appendQueryParameter("agent_name_hint", "Pico:Gym")
                 registration?.tokens?.id?.let { uri.appendQueryParameter("id_token_hint", it) }
                 registration?.email?.let { uri.appendQueryParameter("login_hint", it) }
                 // This attempt is an explicit request to enable plan use after a prior identity-only grant.

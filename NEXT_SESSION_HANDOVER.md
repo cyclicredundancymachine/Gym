@@ -1,37 +1,27 @@
-# Gym Companion — current handoff
+# Pico:Gym — current handoff
 
-Updated 30 November 2026. Start with AGENTS.md, including the two exact local governance reads, then PROJECT_STATUS.md, DATA_PRESERVATION_POLICY.json and NEXT_AGENT_PROMPT.md. Medium was explicitly confirmed by Pete. Request any reasoning/model change IN ALL CAPS and wait; never claim to change it yourself. No subagents are authorized.
+Updated 2026-12-30. Workspace/execution host: local Windows, C:\Data\Applications\Gym. Canonical handoff is this file; HANDOFF.md routes here. Read AGENTS.md and both exact local governance files before substantive continuation, then PROJECT_STATUS.md and DATA_PRESERVATION_POLICY.json. No delegated agents are authorized. Current rename/publication request authorizes source/doc publication and public visibility, but not a new APK or phone work.
 
-Latest delivered Android release: **0.7.5-workout-usability (build 16)**, 29 November 2026. SHA256: e532e735a9e63a4194e4890ad6f396766b15a2de314a8b9d2974d63c1d201930. [APK download](https://drive.google.com/file/d/1zw5vaAhS2qraUZdy-DejRzx7S51O747e/view?usp=drivesdk). Build, app/native-test compilation and lint passed (0 errors/32 warnings). Latest core checkpoint: 166 passing tests; independent report-reader checkpoint: 10 passing tests. Native regressions for the latest changes compiled but were not executed. Delivery does not establish installation or user acceptance. Last independently hash/device-tested install: 0.7.2/code13; Pete later supplied Android App info showing 0.7.3. No independent installation/device verification of 0.7.5.
+## Current objective and state
 
-## Current source
+Rename application to Pico:Gym, refresh all current documentation, publish all accumulated local source changes to cyclicredundancymachine/Gym and make it public. Repository URL/workspace path and Android package com.petegym.companion are retained. Product labels/connection text changed; account storage and training format are retained. See docs/pico-gym-rename.md and docs/github-publication.md for verification.
 
-- Gym/equipment inventory with stable physical-machine identities, locations and original photos.
-- Routines and active workouts with separate movement histories, load/reps/set logging, previous results, rest timers and reminders.
-- Full exercise search, body/category filters and optional confirmed availability in the current gym.
-- Persistent equipment reminders and selected-exercise setup disclosure.
-- Gallery imports without the previous five-photo app cap; compact equipment review, opt-in multifunction movements, reanalysis and explicit cross-photo linking.
-- Connected ChatGPT account discovery/planning and answer-only questions during workouts; editor retention and 24-hour request history.
-- Installed-version label in Settings, field-local validation and compact Finish choices.
+All December source edits were preserved: streamed large-photo import, accurate queue status, elliptical time/results, unit correction, Recents raster artwork/build guard and safe equipment-link repair. The link repair was completed on High with 188 core tests and app/native-test/lint checks passing; earlier prompt text saying awaiting High is superseded. User has not established whether the wrong link originated from AI or Add exercise. Do not infer phone records from names or rewrite history.
 
-Schema 3 is retained with additive defaults: additionalExerciseIds, Exercise.bodyArea/category, Equipment.exerciseSetups/workoutNotes. Legacy notes and session snapshots are preserved. Aliases retain existing exact equipment/exercise history keys. Questions during a workout are read-only, reject executable proposals and remain valid through set-value entry; relevant context/workout changes invalidate the response. Invalid numeric edits reject the new value and retain the previous valid value, with field-local errors.
+Latest delivered APK is 0.7.7-recents-icon/code18, former Gym Companion name; SHA256 0d2c34abc8a7eff7bf07c70a6501b38ba95f35ef9d84973c57b0a202df60ec75. The rename and equipment-link repair are not in it. Last independently installed/hash-tested version was 0.7.2; user later showed 0.7.3. Native compilation is not device execution. Exact OEM Recents acceptance remains pending.
 
-FinishWorkoutDialog has a bounded, separately scrolling list and naturally sized three-action column; it sizes from actual app-window height. Its Finish keep-additions/today-only/cancel callbacks and stable test tags are unchanged. This was the first task after Pete explicitly resumed on Medium and is now packaged in 0.7.5.
+## Tooling and checks
 
-## Safety and remaining work
+Use cmd.exe with login:false to avoid slow PowerShell profiles. JDK21/SDK36/Gradle caches live under .tooling (ignored). Source tasks: :core:test :app:compileDebugKotlin :app:compileDebugAndroidTestKotlin :app:lintDebug. Node: node --test scripts/read-gym-folder.test.mjs scripts/phone-data-policy.test.cjs. scripts/build-android.ps1 defaults package APKs; do not use defaults without a build request. Gradle preBuild verifies icon raster/vector consistency and package/round/activity bindings via scripts/RenderGymIcon.java. Do not bypass it.
 
-Production training data is non-disposable. Read [DATA_PRESERVATION_POLICY.json](DATA_PRESERVATION_POLICY.json) before phone work. Preserve Pump and every associated machine, original photo, routine, workout, set and draft. No reset, uninstall, downgrade or destructive replacement without fresh specific authorization. Phone access is released: coordinate a new window and independently verify a fresh recoverable training JSON/original-media backup before installation or other data-risk operations. Exclude credential storage from backups.
+Rename source checks completed on 30 December 2026: 188 core tests passed, 13 Node checks passed, app/native-test Kotlin compilation passed, icon build guard passed, lint 0 errors/30 warnings and whitespace checks passed. Native tests were compiled, not executed. No APK, phone access or production mutation.
 
-Phone-local atomic saves are authoritative. Shared folders are one-way desktop/web report copies after Finish or a manual update; synchronization must not block input. No automatic APK builds/uploads: each requires Pete's explicit request. Camera capture is on hold, cardio/duration logging is a future phase, and AI editing existing workouts is Phase 2.
+## Protection and boundaries
 
-Stable nine-item work list is in PROJECT_STATUS.md. Original feedback IDs remain in the private local artifacts/active-feedback-queue.json; that file is not uploaded. This publication must preserve all unresolved feedback and historical evidence. The source repository is not a production backup.
+Preserve every user-entered record and original media. Pump identity and historical protection/backup evidence are in DATA_PRESERVATION_POLICY.json; old sample flags do not permit disposal. Phone is released. Coordinate any new phone window and independently verify a fresh complete recoverable JSON/original-media backup before installation/data-risk work; credentials are excluded. Never reset/uninstall/downgrade to solve an icon or linking problem. Phone-local atomic JSON is live authority; shared folder is a one-way report destination.
 
-## Tooling and source map
-
-Windows shell is PowerShell, but cmd.exe with login:false avoids slow profile startup. .tooling hosts JDK21/SDK36/Gradle cache locally; none is committed. scripts/build-android.ps1 accepts explicit Tasks; its defaults package APKs. Use source-check tasks from android/README.md unless an APK is explicitly requested. Most recent packaging log is artifacts/apk-075-build-2026-11-29.log. Latest core test result: 166; independent report-reader: 10. Latest native test code compiled but was not run. Historical prior phone tests apply only to their stated builds/scope.
-
-UI: android/app/src/main/kotlin/com/petegym/companion/ui. Controller: GymController.kt. Domain/tests: android/core/src. Photo derivatives: photos/PhotoMedia.kt. Phone-local storage: storage/PrivateTrainingFiles.kt and core/LiveTrainingStore.kt. Existing wrapper/source icons and warning audio are required source assets; user photos/backups and credentials are not source assets.
+Camera is on hold; broader cardio future; elliptical specifically in scope; AI editing existing workouts Phase 2. Retain all stable feedback IDs and nine-item list in PROJECT_STATUS.md. Public repository excludes artifacts, tooling, screenshots, user data and keys. Existing debug update certificate: 6270de127d789e70a25897d620ed64198b90ef580488b19b836df97388b68140; private signing material is not published.
 
 ## Next
 
-The requested private GitHub publication is complete and the initial source commit was independently matched to remote main. See docs/github-publication.md. Next await user feedback or coordinate device/real-photo acceptance. No background work or automatic APK builds are implied. Never treat delivery as proof of installation. Preserve the previous chronological handoff copies in docs/archive.
+Refresh git status/remote and publication verification before claiming completed upload or public visibility. Preserve newer user edits. If GitHub demands identity verification, ask Pete to complete that browser step; source publication can proceed independently. Do not re-request already authorized public visibility. Next requested APK must use a higher code than18 and show Pico:Gym. No background checks remain once this request is complete. Future handoffs should update this canonical file and give a complete continuation prompt in chat when a handoff is requested.

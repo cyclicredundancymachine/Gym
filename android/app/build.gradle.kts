@@ -15,8 +15,8 @@ android {
         applicationId = "com.petegym.companion"
         minSdk = 26
         targetSdk = 36
-        versionCode = 16
-        versionName = "0.7.5-workout-usability"
+        versionCode = 18
+        versionName = "0.7.7-recents-icon"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -33,6 +33,17 @@ android {
 kotlin {
     compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
 }
+
+// OEM Recents can consume the package bitmap instead of the launcher's adaptive icon.
+// Fail before packaging if vector edits leave any density-specific package artwork stale.
+val verifyPackageIcons by tasks.registering(Exec::class) {
+    workingDir(rootProject.file(".."))
+    commandLine(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }.get().executablePath.asFile.absolutePath,
+        "-Djava.awt.headless=true", rootProject.file("../scripts/RenderGymIcon.java").absolutePath, "--check")
+}
+tasks.named("preBuild") { dependsOn(verifyPackageIcons) }
 
 dependencies {
     implementation("com.nimbusds:nimbus-jose-jwt:10.10")

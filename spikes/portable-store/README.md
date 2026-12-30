@@ -1,3 +1,5 @@
+> Pico:Gym historical storage experiment. Current Android authority is phone-local atomic JSON with one-way report copies; see [current status](../../PROJECT_STATUS.md).
+
 # Portable folder feasibility prototype
 
 Run from C:\Data\Applications\Gym with Node 24 (built-in libraries only):

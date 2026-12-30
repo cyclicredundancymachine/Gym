@@ -150,3 +150,33 @@ test('invalid timer snapshots preserve complete ancestor instead of losing saved
     assert.equal(r.result.activeDraft, true); assert.equal(r.result.warnings.length, 1);
   }
 });
+
+test('elliptical durations and confirmed screenshot references retain report compatibility', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'gym-reader-elliptical-'));
+  const state = { ...empty(2), schemaVersion: 3 };
+  state.exercises = [{ id: 'e', name: 'Elliptical' }];
+  state.equipment = [{ id: 'm', gymId: 'g', exerciseId: 'e', scale: 'LEVEL' }];
+  const row = { id: 's', load: '', reps: '', durationSeconds: 1275, completedAt: '2026-12-02T08:30:00Z' };
+  const item = { id: 'i', equipmentId: 'm', exerciseId: 'e', durationOnly: true, scale: 'LEVEL', sets: [row] };
+  state.routines = [{ id: 'r', gymId: 'g', items: [{ ...item, loadScale: 'LEVEL', sets: [{ ...row, completedAt: null }] }] }];
+  state.sessions = [{ id: 'f', gymId: 'g', routineId: 'r', plan: [item], completed: [{ ...row, sessionItemId: 'i', equipmentId: 'm', exerciseId: 'e' }] }];
+  state.ellipticalResults = [{ id: 'ref', savedAt: '2026-12-02T09:00:00Z', sourceSha256: 'a'.repeat(64), sourceModel: 'fixture-model',
+    reading: { activity: 'Elliptical', workoutDate: '', displayedDate: 'Today', device: 'Fixture watch', values: { duration: '21:15', energy: '123', distance: '1.2 km' } } }];
+  const parent = await publish(root, state);
+  assert.equal(read(root).code, 0); assert.equal(read(root).result.completedSets, 1);
+  for (const mutate of [
+    s => { s.sessions[0].completed[0].durationSeconds = 1276; },
+    s => { s.sessions[0].plan[0].sets[0].durationSeconds = 0; },
+    s => { s.sessions[0].plan[0].sets[0].load = '10'; },
+    s => { s.ellipticalResults[0].sourceSha256 = 'bad'; },
+    s => { s.ellipticalResults[0].reading.values.duration = '0'; },
+    s => { s.ellipticalResults[0].reading.workoutDate = '2026-02-30'; },
+    s => { s.ellipticalResults[0].reading.values.overlay = '99'; },
+  ]) {
+    const brokenRoot = await mkdtemp(join(tmpdir(), 'gym-reader-elliptical-invalid-'));
+    const good = await publish(brokenRoot, state);
+    const broken = structuredClone(state); mutate(broken); await publish(brokenRoot, broken, good, 2);
+    const r = read(brokenRoot); assert.equal(r.code, 2); assert.equal(r.result.commit, good);
+  }
+  assert.equal(read(root).result.commit, parent);
+});

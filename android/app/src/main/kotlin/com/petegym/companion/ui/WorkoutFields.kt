@@ -152,7 +152,7 @@ import androidx.compose.ui.semantics.Role
 }
 @Composable internal fun Previous(s: GymState, equipmentId: String, exerciseId: String) {
     val previous = GymDomain.previous(s, equipmentId, exerciseId)
-    Text(if (previous.isEmpty()) "Not used yet" else "Previous: ${previous.joinToString { "${it.load} ${unit(it.scale)} × ${it.reps}" }} · ${dateLabel(previous.first().completedAt)}", style = MaterialTheme.typography.bodySmall)
+    Text(if (previous.isEmpty()) "Not used yet" else "Previous: ${previous.joinToString { result -> result.durationSeconds?.let(EllipticalLogging::format) ?: "${result.load} ${unit(result.scale)} × ${result.reps}" }} · ${dateLabel(previous.first().completedAt)}", style = MaterialTheme.typography.bodySmall)
 }
 @Composable internal fun WorkoutTime(start: String) {
     var seconds by remember(start) { mutableLongStateOf(0) }

@@ -2,7 +2,7 @@ package com.petegym.companion.core
 
 data class CatalogueEntry(val name: String, val bodyArea: String, val category: String) {
     val id: String get() = name.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
-    val loggingSupported: Boolean get() = category !in setOf("Cardio", "Duration")
+    val loggingSupported: Boolean get() = name.equals("Elliptical", true) || category !in setOf("Cardio", "Duration")
     val suggestedScale: LoadScale get() = if (category == "Bodyweight" || category == "Reps only") LoadScale.LEVEL else LoadScale.LB
 }
 

@@ -60,7 +60,7 @@ class PhotoAnalysisSettingsTest {
         assertEquals(12, firstBatch.photos.size)
         assertEquals(expectedBytes.keys.take(12).toSet(), firstBatch.photos.map { it.sha256 }.toSet())
         val invalid = File(folder, "invalid.png").apply { writeText("Invalid image fixture") }
-        compose.runOnIdle { controller.importGallery(originals.drop(12).map(Uri::fromFile) + Uri.fromFile(invalid), "Main room", false) }
+        compose.runOnIdle { controller.importGallery(listOf(Uri.fromFile(originals[12]), Uri.fromFile(invalid), Uri.fromFile(originals[13])), "Main room", false) }
         compose.waitUntil(20_000) { !controller.importing && controller.error != null }
         val saved = store.load()!!
         assertEquals(14, saved.photos.size)
@@ -69,6 +69,8 @@ class PhotoAnalysisSettingsTest {
         assertEquals(before.routines, saved.routines)
         assertEquals(before.sessions, saved.sessions)
         assertTrue(controller.error!!.contains("Imported 2 photo(s)"))
+        assertTrue(controller.error!!.contains("Photo 2:"))
+        assertTrue(controller.error!!.contains("Skipped 1"))
         saved.photos.forEach { photo ->
             assertArrayEquals(expectedBytes.getValue(photo.sha256), File(folder, "training-media/${photo.fileName}").readBytes())
         }

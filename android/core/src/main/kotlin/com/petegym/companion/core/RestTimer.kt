@@ -27,6 +27,7 @@ object RestTimers {
         if (before.draft?.items?.flatMap { it.sets }?.find { it.id == setId }?.completedAt != null) return after
         val draft = requireNotNull(after.draft)
         val item = draft.items.first { it.id == itemId }
+        if (item.durationOnly) return after.copy(rest = null)
         val last = item.sets.last().id == setId
         val duration = if (last) 120_000L else 60_000L
         return after.copy(rest = RestTimer(UUID.randomUUID().toString(), draft.id, itemId, setId,
@@ -37,7 +38,7 @@ object RestTimers {
     fun reconcile(s: GymState): GymState {
         val t = s.rest ?: return s
         val validSource = s.draft?.id == t.sessionId && s.draft.items.any { item ->
-            item.id == t.itemId && item.sets.any { it.id == t.setId && it.completedAt != null }
+            !item.durationOnly && item.id == t.itemId && item.sets.any { it.id == t.setId && it.completedAt != null }
         }
         return if (validSource) s else s.copy(rest = null)
     }

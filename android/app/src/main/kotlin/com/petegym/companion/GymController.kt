@@ -22,6 +22,7 @@ import com.petegym.companion.storage.SafFolder
 import com.petegym.companion.storage.PrivateTrainingFile
 import com.petegym.companion.storage.PrivateMediaFolder
 import java.io.File
+import com.petegym.companion.photos.PhotoSelectionException
 import com.petegym.companion.photos.PhotoMedia
 import com.petegym.companion.ai.*
 import java.util.concurrent.Executors
@@ -34,7 +35,7 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
     private val network = Executors.newSingleThreadExecutor()
     private val photoReads = Executors.newSingleThreadExecutor()
     private val foregroundRequests = ForegroundRequestGate()
-    private var appResumed = false
+    private var appResumed by mutableStateOf(false)
     @Volatile private var connectionProbe: RequestCancellation? = null
     private val ai by lazy { ChatGptClient(getApplication<Application>()) }
     var state by mutableStateOf(GymState()); private set
@@ -53,6 +54,12 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
     @Volatile private var planningEpoch = 0L
     private var planningInFlight = false
     var aiBusy by mutableStateOf(false); private set
+    var ellipticalReview by mutableStateOf<EllipticalResult?>(null); private set
+    var ellipticalBusy by mutableStateOf(false); private set
+    var ellipticalMessage by mutableStateOf<String?>(null); private set
+    @Volatile private var ellipticalEpoch = 0L
+    @Volatile private var ellipticalPreparation: RequestCancellation? = null
+    private var ellipticalGeneration = -1
     var auth by mutableStateOf(AuthStatus(false, "Not connected")); private set
     var models by mutableStateOf<List<AiModel>>(emptyList()); private set
     var modelId by mutableStateOf<String?>(null); private set
@@ -121,9 +128,25 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
     val canDeletePhoto get() = writable && !failed && pending == 0 && !loading && !importing && !deletingPhoto && !cleanupScheduled && cleanupLoaded && cleanupHealthy
     private val analysisFile = PrivateTrainingFile(File(application.filesDir, "photo-analysis-queue.json"))
     private val analysisIO = Executors.newSingleThreadExecutor()
-    private var analysisLoaded = !restoreSavedFolder
-    private var analysisHealthy = true
-    private var analysisPaused = false
+    private var analysisLoaded by mutableStateOf(!restoreSavedFolder)
+    private var analysisHealthy by mutableStateOf(true)
+    private var analysisPaused by mutableStateOf(false)
+    val galleryAnalysisStatus: PhotoQueueStatus? get() {
+        if (!analysisHealthy) return PhotoQueueStatus(photoAnalysisMessage ?: "Analysis queue unavailable. Originals are saved.")
+        val ids = state.photos.filter { it.gymId == state.selectedGymId }.map { it.id }.toSet()
+        val jobs = photoAnalysisJobs.filter { it.photoId in ids }
+        val saved = jobs.any { it.phase in setOf(AnalysisPhase.READY, AnalysisPhase.SAVING) }
+        val wait = when {
+            !analysisLoaded -> "Opening analysis queue"
+            loading || !writable || failed -> "Phone data unavailable; resolve the save error"
+            importing || deletingPhoto || pending > 0 -> "Waiting for phone data to finish saving"
+            !appResumed -> "Waiting for this app to be active"
+            !saved && (!auth.planEnabled || modelId == null) -> "Connect ChatGPT and choose a model in Settings"
+            !saved && aiBusy -> "Waiting for the current request"
+            else -> null
+        }
+        return PhotoQueueStatus.from(jobs, automaticPhotoAnalysis, analysisPaused, wait)
+    }
     private var photoRequestId: String? = null
     @Volatile private var photoRequestEpoch = 0L
     private var pumpScheduled = false
@@ -177,9 +200,8 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
             try {
                 val folder = SafFolder(getApplication<Application>().contentResolver, Uri.parse(target))
                 for (photo in snapshot.photos) {
-                    val bytes = mediaStore.read(photo.fileName)
-                    check(PortableStore.hash(bytes) == photo.sha256) { "Original photo checksum mismatch" }
-                    folder.writeNew(photo.fileName, bytes)
+                    val original = mediaStore.verifiedFile(photo.fileName, photo.sha256)
+                    folder.writeNewStream(photo.fileName) { original.inputStream() }
                 }
                 val report = PortableStore(folder, mediaRefs = PhotoDomain::mediaRefs) { GymDomain.validate(codec.decodeFromString<GymState>(it)) }
                 val current = report.load()
@@ -278,7 +300,7 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
     }
 
     private fun awaitSignInNetwork(cancellation: RequestCancellation) {
-        main.post { aiMessage = "Return to Gym Companion to finish the connection. Waiting for this app's network access." }
+        main.post { aiMessage = "Return to Pico:Gym to finish the connection. Waiting for this app's network access." }
         val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java)
         foregroundRequests.awaitReady(cancellation) { connectivity.activeNetwork != null }
         main.post { aiMessage = "Finishing connection…" }
@@ -299,9 +321,8 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
                         check(result.warnings.isEmpty() && (acknowledged == null || acknowledged in result.ancestors)) { "Existing report data is incomplete; it was preserved and not imported." }
                         val value = result.payload?.let { GymDomain.migrate(codec.decodeFromString<GymState>(it)) } ?: GymState()
                         for (photo in value.photos) {
-                            val bytes = folder.read(photo.fileName)
-                            check(PortableStore.hash(bytes) == photo.sha256) { "Original photo checksum mismatch" }
-                            mediaStore.writeNew(photo.fileName, bytes)
+                            check(folder.openRead(photo.fileName).use(MediaStreams::hash) == photo.sha256) { "Original photo checksum mismatch" }
+                            mediaStore.writeNewStream(photo.fileName) { folder.openRead(photo.fileName) }
                         }
                         if (result.head != null) check(prefs.edit().putString(key, result.head).commit()) { "Cannot save import marker" }
                         value
@@ -375,17 +396,24 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
             var saved = original
             var working = snapshot
             var count = 0
+            val skipped = mutableListOf<String>()
             try {
                 val folder = mediaStore
-                for (uri in uris) {
-                    val photo = PhotoMedia.importPhoto(getApplication<Application>().contentResolver, uri, gym.id, area, sample)
-                    folder.writeNew(photo.asset.fileName, photo.bytes)
-                    val next = PhotoDomain.importPhoto(working, photo.asset)
-                    liveStore.save(next)
-                    durableState = next; saved = next; working = next; count++
+                for ((index, uri) in uris.withIndex()) {
+                    val photo = try { PhotoMedia.stagePhoto(getApplication<Application>().contentResolver, uri,
+                        File(getApplication<Application>().cacheDir, "gallery-staging"), gym.id, area, sample) }
+                    catch (e: PhotoSelectionException) { skipped += "Photo ${index + 1}: ${e.message}"; continue }
+                    photo.use {
+                        folder.writeNewStream(photo.asset.fileName) { photo.file.inputStream() }
+                        val next = PhotoDomain.importPhoto(working, photo.asset)
+                        liveStore.save(next)
+                        durableState = next; saved = next; working = next; count++
+                    }
                 }
                 val result = saved
-                main.post { state = result; rememberGym(); importing = false; queueImportedPhotos(original, result) }
+                main.post { state = result; rememberGym(); importing = false; queueImportedPhotos(original, result)
+                    if (skipped.isNotEmpty()) error = "Imported $count photo(s). Skipped ${skipped.size}: ${skipped.take(5).joinToString("; ")}${if (skipped.size > 5) "; more selections could not be read" else ""}. Other selections were processed; saved originals were preserved."
+                }
             } catch (e: Exception) {
                 val result = saved
                 main.post { state = result; rememberGym(); importing = false; queueImportedPhotos(original, result); error = "Imported $count photo(s). Unable to finish: ${e.message}. Saved originals were preserved." }
@@ -397,9 +425,7 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
         val asset = state.photos.find { it.id == photoId } ?: return
         photoReads.execute {
             try {
-                val bytes = mediaStore.read(asset.fileName)
-                require(PortableStore.hash(bytes) == asset.sha256) { "Photo checksum mismatch" }
-                val bitmap = PhotoMedia.normalizedBitmap(bytes)
+                val bitmap = PhotoMedia.normalizedBitmap(mediaStore.verifiedFile(asset.fileName, asset.sha256))
                 main.post { callback(bitmap) }
             } catch (e: Exception) { main.post { report("Cannot open saved photo: ${e.message}"); callback(null) } }
         }
@@ -425,9 +451,68 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
     }
     fun cancelSignIn() { ai.cancelSignIn() }
     fun cancelAiRequest() {
-        planningEpoch++; photoRequestEpoch++
+        planningEpoch++; photoRequestEpoch++; ellipticalEpoch++
+        ellipticalPreparation?.cancel()
+        if (ellipticalBusy) ellipticalMessage = "Screenshot analysis cancelled. Nothing was saved."
         photoRequestId?.let { id -> analysisPaused = true; savePhotoJobs(photoAnalysisJobs.map { if (it.photoId == id) it.copy(phase = AnalysisPhase.INTERRUPTED, message = "Cancelled. Retry explicitly to send again.") else it }) }
         connectionProbe?.cancel(); ai.cancelRequests(); ai.cancelSignIn(); aiMessage = "Request cancelled. Training data was preserved."
+    }
+    fun analyzeEllipticalScreenshot(uri: Uri) {
+        if (aiBusy || importing || loading || failed || !writable) { ellipticalMessage = "Wait for phone data and the current request to be ready."; return }
+        if (!auth.planEnabled || modelId == null) { ellipticalMessage = "Connect ChatGPT and choose a model in Settings first."; return }
+        val model = checkNotNull(modelId)
+        val gymId = state.selectedGymId ?: return
+        val openedGeneration = generation
+        val epoch = ++ellipticalEpoch
+        ellipticalReview = null; ellipticalBusy = true; aiBusy = true
+        ellipticalMessage = "Reading screenshot… Review before saving."
+        network.execute {
+            try {
+                val preparation = RequestCancellation(180_000)
+                ellipticalPreparation = preparation
+                try {
+                    if (ellipticalEpoch != epoch) preparation.cancel()
+                    val connectivity = getApplication<Application>().getSystemService(ConnectivityManager::class.java)
+                    foregroundRequests.awaitReady(preparation) { connectivity.activeNetwork != null }
+                } finally { ellipticalPreparation = null; preparation.finish() }
+                val app = getApplication<Application>()
+                val result = PhotoMedia.stagePhoto(app.contentResolver, uri, app.cacheDir, gymId, "", false).use { staged ->
+                    val dataUrl = PhotoMedia.aiDataUrl(staged.file)
+                    val response = ai.analyze(model, listOf(dataUrl), EllipticalResults.prompt, EllipticalResults.schema) { ellipticalEpoch == epoch }
+                    EllipticalResult(java.util.UUID.randomUUID().toString(), java.time.Instant.now().toString(), staged.asset.sha256, model, EllipticalResults.parse(response))
+                }
+                main.post {
+                    ellipticalBusy = false; aiBusy = false
+                    if (ellipticalEpoch != epoch) return@post
+                    if (generation != openedGeneration || modelId != model) {
+                        ellipticalMessage = "Data or model changed. Upload again; nothing was saved."
+                    } else {
+                        ellipticalReview = result; ellipticalGeneration = generation
+                        ellipticalMessage = "Review the captured values. Nothing is saved yet."
+                    }
+                    schedulePhotoAnalysis()
+                }
+            } catch (e: Exception) {
+                val status = ai.status()
+                main.post {
+                    ellipticalBusy = false; aiBusy = false; auth = status
+                    if (ellipticalEpoch == epoch) ellipticalMessage = e.message ?: "Screenshot analysis failed. Nothing was saved."
+                    schedulePhotoAnalysis()
+                }
+            }
+        }
+    }
+    fun dismissEllipticalReview() {
+        if (ellipticalBusy) { ellipticalEpoch++; ellipticalPreparation?.cancel(); ai.cancelRequests() }
+        ellipticalReview = null; ellipticalMessage = null
+    }
+    fun saveEllipticalReview(reading: EllipticalReading): Boolean {
+        val result = ellipticalReview ?: return false
+        if (generation != ellipticalGeneration) { ellipticalMessage = "Phone data changed. Upload again before saving."; return false }
+        val saved = change { EllipticalResults.save(it, result.copy(savedAt = java.time.Instant.now().toString(), reading = reading)) }
+        if (saved) { ellipticalReview = null; ellipticalMessage = "Elliptical reference saved. Today's workout entries are unchanged." }
+        else ellipticalMessage = error
+        return saved
     }
     fun clearPlanningConversation() {
         if (planningInFlight) cancelAiRequest()
@@ -656,16 +741,15 @@ class GymController(application: Application, restoreSavedFolder: Boolean) : And
             network.execute {
                 try {
                     if (epoch != photoRequestEpoch) throw ChatGptException("Photo request cancelled before preparation.")
-                    val bytes = mediaStore.read(photo.fileName); check(PortableStore.hash(bytes) == photo.sha256)
-                    val images = mutableListOf(PhotoMedia.aiDataUrl(bytes))
+                    val original = mediaStore.verifiedFile(photo.fileName, photo.sha256)
+                    val images = mutableListOf(PhotoMedia.aiDataUrl(original))
                     val suppliedReferences = mutableListOf<PhotoMatchReference>()
                     for (group in referenceOptions.chunked(PhotoMatching.REFERENCES_PER_IMAGE)) {
                         if (epoch != photoRequestEpoch) throw ChatGptException("Photo request cancelled during preparation.")
                         val prepared = group.mapNotNull { reference ->
                             try {
                                 val asset = matchingSnapshot.photos.first { it.id == reference.photoId }
-                                val original = mediaStore.read(asset.fileName)
-                                check(PortableStore.hash(original) == asset.sha256)
+                                val original = mediaStore.verifiedFile(asset.fileName, asset.sha256)
                                 reference to PhotoMedia.aiReferenceDataUrl(original, reference.box)
                             } catch (_: Exception) { null } // A missing old view must not lose the new analysis.
                         }

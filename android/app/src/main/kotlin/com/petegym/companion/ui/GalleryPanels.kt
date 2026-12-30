@@ -59,8 +59,11 @@ import com.petegym.companion.core.*
     if (c.importing) Text("Importing and verifying originals…")
     c.photoDeletionMessage?.let { Text(it,style = MaterialTheme.typography.bodySmall) }
     if (c.photoDeletionMessage?.contains("Retry cleanup") == true) TextButton(onClick = c::retryPhotoCleanup) { Text("Retry photo cleanup") }
-    c.photoAnalysisMessage?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-    if (c.photoAnalysisJobs.any { it.phase in setOf(AnalysisPhase.READY, AnalysisPhase.SAVING) || (it.phase == AnalysisPhase.QUEUED && (!it.automatic || c.automaticPhotoAnalysis)) }) TextButton(onClick = c::resumePhotoAnalysis) { Text("Resume queued analysis") }
+    c.galleryAnalysisStatus?.let { status ->
+        Text(status.text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("gallery_analysis_status"))
+        status.resumeLabel?.let { label -> TextButton(onClick = c::resumePhotoAnalysis,
+            modifier = Modifier.testTag("resume_gallery_analysis")) { Text(label) } }
+    }
     val proposed = PhotoAnalysisQueue.pending(c.state)
     if (proposed.isNotEmpty()) {
         Text("Proposed machines (${proposed.size})", style = MaterialTheme.typography.titleMedium)

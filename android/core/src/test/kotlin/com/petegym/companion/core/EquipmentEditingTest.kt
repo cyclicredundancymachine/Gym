@@ -125,7 +125,7 @@ class EquipmentEditingTest {
     }
 
     @Test
-    fun unitCorrectionClearsOnlyAffectedRoutineLoadsAndDoesNotConvertHistoricalResults() {
+    fun unitCorrectionPreservesOriginalTargetUnitsAndDoesNotConvertHistoricalResults() {
         var state = twoMachineRoutine()
         val (machine, other) = state.equipment
         state = complete(state, machine.id, "42.5", "12")
@@ -152,7 +152,8 @@ class EquipmentEditingTest {
         assertEquals(original.sessions, state.sessions)
         assertEquals(priorResults, GymDomain.previous(state, machine.id, machine.exerciseId))
         assertEquals(LoadScale.LB, priorResults.single().scale)
-        assertEquals(originalTargets.map { it.copy(load = "") }, state.routines.single().items.first().sets)
+        assertEquals(originalTargets, state.routines.single().items.first().sets)
+        assertEquals(LoadScale.LB, state.routines.single().items.first().loadScale)
         assertEquals(otherItem, state.routines.single().items.last())
         assertEquals("45.5", original.routines.single().items.first().sets.first().load)
         state = GymDomain.startRoutine(state, state.routines.single().id, next)

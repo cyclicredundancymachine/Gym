@@ -15,7 +15,7 @@ object WorkoutPlanning {
     private val json = Json { encodeDefaults = true }
     private fun supported(state: GymState, machine: Equipment): Boolean {
         val movement = state.exercises.find { it.id == machine.exerciseId }?.name
-        return EquipmentCatalogue.entries.none { !it.loggingSupported && (it.name.equals(machine.name, true) || it.name.equals(movement, true)) }
+        return !EllipticalLogging.matches(machine.name, movement.orEmpty()) && EquipmentCatalogue.entries.none { !it.loggingSupported && (it.name.equals(machine.name, true) || it.name.equals(movement, true)) }
     }
     val schema = Json.parseToJsonElement("""{
       "type":"object","additionalProperties":false,"properties":{
@@ -61,7 +61,7 @@ object WorkoutPlanning {
                 "Distinguish equipment directly suited to the requested movement from alternative movements. Distinguish confirmed support from setup or attachment requirements that still need verification. " +
                 "If no suitable machine is recorded, say that no suitable machine is recorded; do not claim the gym has none or invent one. Ask for another photo or identification when necessary. " +
                 "Active-workout context lists exercises and equipment, not live set values. Never claim you changed the active workout, routines, notes or completed results. " else "") +
-            "Cardio/duration logging is a future phase: discuss it if asked, but do not propose it through strength set fields. " +
+            "Elliptical time logging is available through the manual exercise picker. Do not propose cardio through strength set fields. " +
             "Request time (UTC): ${Instant.now()}\nContext: $context\nConversation: " + buildJsonArray { turns.takeLast(6).forEach { t -> addJsonObject { put("user", t.request.take(4000)); put("assistant", t.reply.take(8000)) } } } +
             "\nRequest: " + JsonPrimitive(request)
     }
@@ -80,6 +80,7 @@ object WorkoutPlanning {
         require(p.items.size <= 12 && p.items.map { it.equipmentId to movementName(it,state).lowercase() }.distinct().size == p.items.size) { "Workout contains too many or duplicate exercises." }
         require(p.items.all { val name = movementName(it,state); name.length in 1..120 && name.lowercase() !in setOf("cable exercises", "cable machine", "dumbbells", "dumbbell rack", "barbell", "exercises", "strength exercises") }) { "The proposal must name specific exercises, not generic equipment. Ask for a revised proposal." }
         require(p.items.all { item -> EquipmentCatalogue.entries.none { !it.loggingSupported && it.name.equals(movementName(item,state),true) } }) { "Duration/cardio movements cannot be logged as strength sets." }
+        require(p.items.none { EllipticalLogging.matches("", movementName(it, state)) }) { "Add elliptical time entries through Add exercise." }
         require(p.items.sumOf { it.sets.toLong() } <= 40) { "Workout contains too many sets." }
         require(p.items.all { it.sets in 1..6 && it.reps in 1..50 }) { "Invalid set or repetition target." }
         require(p.items.all { item -> state.equipment.any { it.id == item.equipmentId && it.gymId == state.selectedGymId && !it.archived && supported(state, it) } }) { "Workout refers to unavailable or unsupported equipment." }

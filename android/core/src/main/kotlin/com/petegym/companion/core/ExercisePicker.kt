@@ -20,7 +20,7 @@ object ExercisePicker {
                 val body = exercise.bodyArea.ifBlank { matches.map { it.bodyArea }.distinct().singleOrNull().orEmpty() }.ifBlank { UNCLASSIFIED }
                 val category = exercise.category.ifBlank { matches.map { it.category }.distinct().singleOrNull().orEmpty() }.ifBlank { UNCLASSIFIED }
                 val old = choices[key] ?: ExerciseChoice(key, exercise.name, body, category,
-                    category !in setOf("Cardio", "Duration"))
+                    EllipticalLogging.matches(machine.name, exercise.name) || category !in setOf("Cardio", "Duration"))
                 choices[key] = old.copy(links = old.links + ExerciseEquipmentLink(machine.id, exerciseId,
                     state.draft?.items?.any { it.equipmentId == machine.id && it.exerciseId == exerciseId } == true))
             }

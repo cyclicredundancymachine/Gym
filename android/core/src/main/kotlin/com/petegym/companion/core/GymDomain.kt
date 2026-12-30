@@ -42,6 +42,7 @@ data class SetRow(
     val load: String = "",
     val reps: String = "",
     val completedAt: String? = null,
+    val durationSeconds: Int? = null,
 )
 
 @Serializable
@@ -50,6 +51,8 @@ data class RoutineItem(
     val exerciseId: String,
     val equipmentId: String,
     val sets: List<SetRow>,
+    val durationOnly: Boolean = false,
+    val loadScale: LoadScale? = null,
 )
 
 @Serializable
@@ -72,6 +75,7 @@ data class SessionItem(
     val notes: String = "",
     val area: String = "",
     val sets: List<SetRow>,
+    val durationOnly: Boolean = false,
 )
 
 @Serializable
@@ -98,6 +102,7 @@ data class CompletedEntry(
     val load: String,
     val reps: String,
     val completedAt: String,
+    val durationSeconds: Int? = null,
 )
 
 @Serializable
@@ -127,6 +132,7 @@ data class GymState(
     val candidates: List<PhotoCandidate> = emptyList(),
     val regions: List<MachinePhotoRegion> = emptyList(),
     val rest: RestTimer? = null,
+    val ellipticalResults: List<EllipticalResult> = emptyList(),
 )
 
 /**
@@ -177,6 +183,7 @@ object GymDomain {
             require(it.workoutNotes == null || it.workoutNotes.length <= 4000) { "Equipment workout notes exceed 4,000 characters." }
         }
         PhotoDomain.validateRecords(state)
+        EllipticalResults.validate(state.ellipticalResults)
         RestTimers.validate(state)
 
         fun checkPair(gymId: String, equipmentId: String, exerciseId: String): Equipment {
@@ -199,7 +206,7 @@ object GymDomain {
                 require(item.sets.isNotEmpty()) { "An exercise needs at least one planned set." }
                 item.sets.forEach {
                     require(it.completedAt == null) { "Routine targets cannot be completed results." }
-                    row(it, machine.scale)
+                    row(it, item.loadScale ?: machine.scale, item.durationOnly)
                 }
             }
         }
@@ -215,7 +222,7 @@ object GymDomain {
                 text(item.equipmentName, "Historical machine name")
                 require(item.sets.isNotEmpty()) { "An exercise needs at least one planned set." }
                 item.sets.forEach { set ->
-                    row(set, item.scale)
+                    row(set, item.scale, item.durationOnly)
                     set.completedAt?.let {
                         val time = instant(it)
                         require(time >= start && (end == null || time <= end)) {
@@ -352,13 +359,13 @@ object GymDomain {
         val machine = requireNotNull(state.equipment.firstOrNull { it.id == id }) { "Machine does not exist." }
         val updatedName = text(name, "Machine name")
         val scaleChanged = machine.scale != scale
-        require(!scaleChanged || state.draft?.items.orEmpty().none { it.equipmentId == id }) {
-            "Finish or discard the workout containing this machine before changing its units."
+        require(!scaleChanged || canChangeEquipmentScale(state, id)) {
+            "This workout has entered values for this equipment. Finish it before changing units; entered values keep their original units."
         }
-        // Routine loads have no unit snapshot: discard them when changing scale, retaining reps and identity.
+        // Preserve targets with their original units; never reinterpret an old load in a new scale.
         val routines = if (scaleChanged) state.routines.map { routine ->
             routine.copy(items = routine.items.map { item ->
-                if (item.equipmentId == id) item.copy(sets = item.sets.map { it.copy(load = "") }) else item
+                if (item.equipmentId == id) item.copy(loadScale = item.loadScale ?: machine.scale) else item
             })
         } else state.routines
         return valid(state.copy(
@@ -366,8 +373,14 @@ object GymDomain {
                 if (it.id == id) it.copy(name = updatedName, notes = notes.trim(), area = area.trim(), scale = scale) else it
             },
             routines = routines,
+            draft = if (scaleChanged) state.draft?.let { d -> d.copy(items = d.items.map { if (it.equipmentId == id) it.copy(scale = scale) else it }) } else state.draft,
         ))
     }
+
+    fun canChangeEquipmentScale(state: GymState, id: String): Boolean =
+        state.draft?.items.orEmpty().filter { it.equipmentId == id }.all { item ->
+            item.sets.all { it.load.isBlank() && it.reps.isBlank() && it.completedAt == null }
+        }
 
     /** Corrects a shared exercise label. Every linked machine keeps its mapping and stable history key. */
     fun renameExercise(state: GymState, id: String, name: String): GymState {
@@ -403,16 +416,18 @@ object GymDomain {
         val items = routine.items.map { item ->
             val machine = state.equipment.first { it.id == item.equipmentId }
             val exercise = state.exercises.first { it.id == item.exerciseId }
+            val timed = item.durationOnly || EllipticalLogging.matches(machine.name, exercise.name)
             val previous = previousRows(state, machine.id, exercise.id).takeIf { rows ->
                 rows.all { it.scale == machine.scale }
             }.orEmpty()
-            snapshot(item.id, machine, exercise, item.sets.mapIndexed { index, target ->
+            snapshot(item.id, machine, exercise, (if (timed && !item.durationOnly) listOf(SetRow(newId())) else item.sets).mapIndexed { index, target ->
                 SetRow(
                     newId(),
-                    target.load.ifBlank { previous.getOrNull(index)?.load.orEmpty() },
-                    target.reps.ifBlank { previous.getOrNull(index)?.reps.orEmpty() },
+                    if (timed) "" else target.load.takeIf { item.loadScale == null || item.loadScale == machine.scale }.orEmpty().ifBlank { previous.getOrNull(index)?.load.orEmpty() },
+                    if (timed) "" else target.reps.ifBlank { previous.getOrNull(index)?.reps.orEmpty() },
+                    durationSeconds = null,
                 )
-            })
+            }, timed)
         }
         return valid(state.copy(draft = DraftSession(newId(), gym.id, gym.name, routine.id, now, items)))
     }
@@ -428,13 +443,16 @@ object GymDomain {
         require(draft.items.none { it.equipmentId == equipmentId && it.exerciseId == movementId }) { "That exercise on this machine is already in this workout." }
         val exercise = state.exercises.first { it.id == movementId }
         val existing = state.routines.first { it.id == draft.routineId }.items.firstOrNull { it.equipmentId == equipmentId && it.exerciseId == exercise.id }
-        val targets = existing?.sets ?: List(3) { SetRow(newId()) }
+        val timed = existing?.durationOnly == true || EllipticalLogging.matches(machine.name, exercise.name)
+        val targets = if (timed && existing?.durationOnly != true) listOf(SetRow(newId())) else
+            existing?.sets?.map { if (existing.loadScale != null && existing.loadScale != machine.scale) it.copy(load = "") else it } ?: List(3) { SetRow(newId()) }
         val item = snapshot(existing?.id ?: newId(), machine, exercise, targets.mapIndexed { index, target ->
-            previousDefault(state,machine.id,exercise.id,machine.scale,index,target.copy(id = newId(),completedAt = null))
-        })
+            if (timed) target.copy(id = newId(), completedAt = null, durationSeconds = null) else previousDefault(state,machine.id,exercise.id,machine.scale,index,target.copy(id = newId(),completedAt = null))
+        }, timed)
         val routines = if (permanent && existing == null) state.routines.map { routine ->
             if (routine.id == draft.routineId) routine.copy(sessionOnly = false, items = (if (routine.sessionOnly) routineTargets(draft.items) else routine.items) + RoutineItem(
                 item.id, item.exerciseId, item.equipmentId, targets.map { it.copy(id = newId(),completedAt = null) },
+                durationOnly = timed, loadScale = machine.scale,
             )) else routine
         } else state.routines
         val earlierAdditions = if (draft.addedSessionItemIds.isEmpty()) draft.items.filter { it.equipmentId in draft.addedEquipmentIds }.map { it.id } else draft.addedSessionItemIds
@@ -461,21 +479,73 @@ object GymDomain {
             it.copy(load = load.trim(), reps = reps.trim())
         }
 
+    /** Explicit repair of today's equipment reference. Completed results are never moved. */
+    fun correctSessionEquipment(state: GymState, itemId: String, equipmentId: String, updateRoutine: Boolean): GymState {
+        validate(state)
+        val draft = draft(state)
+        val item = requireNotNull(draft.items.find { it.id == itemId }) { "Exercise is no longer in this workout." }
+        val target = requireNotNull(state.equipment.find { it.id == equipmentId && !it.archived && it.gymId == draft.gymId }) { "Choose active equipment at this gym." }
+        if (target.id == item.equipmentId) return state
+        require(item.sets.none { it.completedAt != null }) { "Completed entries cannot be moved to another machine. Uncheck the affected entries first; finished history is kept." }
+        require(target.scale == item.scale || item.sets.all { it.load.isBlank() }) { "Entered loads use ${item.scale}. Clear those unchecked loads before choosing equipment with different units; no values were changed." }
+        require(draft.items.none { it.id != itemId && it.equipmentId == target.id && it.exerciseId == item.exerciseId }) { "This exercise is already on that equipment in today's workout." }
+        val exercise = state.exercises.first { it.id == item.exerciseId }
+        require(item.durationOnly == EllipticalLogging.matches(target.name, exercise.name)) { "Choose equipment with the same logging type." }
+        val routine = state.routines.first { it.id == draft.routineId }
+        val original = routine.items.find { it.equipmentId == item.equipmentId && it.exerciseId == item.exerciseId }
+        require(!updateRoutine || original != null) { "This entry is not in the saved routine. Correct it for today first." }
+        require(!updateRoutine || routine.items.none { it.id != original?.id && it.equipmentId == target.id && it.exerciseId == item.exerciseId }) { "The saved routine already has this exercise on that equipment." }
+        // Preserve the old mapping: historical sessions may still refer to that exact pair.
+        val linked = if (item.exerciseId in exerciseIds(target)) target else target.copy(additionalExerciseIds = target.additionalExerciseIds + item.exerciseId)
+        val oldMachine = state.equipment.first { it.id == item.equipmentId }
+        // Today's alternate entry must not reuse a saved item ID if Finish later keeps additions.
+        val nextId = if (!updateRoutine && routine.items.any { it.id == item.id }) newId() else item.id
+        val corrected = item.copy(id = nextId, equipmentId = target.id, equipmentName = target.name, scale = target.scale,
+            notes = EquipmentNotes.snapshot(linked, exercise), area = target.area)
+        val items = draft.items.map { if (it.id == itemId) corrected else it }
+        val addedIds = (if (draft.addedSessionItemIds.isNotEmpty()) draft.addedSessionItemIds else draft.items.filter { it.equipmentId in draft.addedEquipmentIds }.map { it.id })
+            .map { if (it == itemId) nextId else it }
+        val routines = if (!updateRoutine) state.routines else state.routines.map { r -> if (r.id != routine.id) r else r.copy(items = r.items.map {
+            if (it.id != original!!.id) it else it.copy(equipmentId = target.id, loadScale = it.loadScale ?: oldMachine.scale)
+        }) }
+        return valid(state.copy(equipment = state.equipment.map { if (it.id == target.id) linked else it }, routines = routines,
+            draft = draft.copy(items = items, addedSessionItemIds = addedIds, addedEquipmentIds = items.filter { it.id in addedIds }.map { it.equipmentId }.distinct())))
+    }
+
     fun checkSet(state: GymState, itemId: String, setId: String, checked: Boolean, now: String): GymState =
         changeSet(state, itemId, setId) {
             if (checked) {
                 instant(now)
-                require(it.load.isNotBlank() && it.reps.isNotBlank()) { "Enter a load and repetitions before completing a set." }
+                if (draft(state).items.first { item -> item.id == itemId }.durationOnly)
+                    require(it.durationSeconds != null) { "Enter a duration before completing this entry." }
+                else require(it.load.isNotBlank() && it.reps.isNotBlank()) { "Enter a load and repetitions before completing a set." }
                 it.copy(completedAt = it.completedAt ?: now)
             } else it.copy(completedAt = null)
         }
 
     fun addSet(state: GymState, itemId: String): GymState = changeItem(state, itemId) {
-        it.copy(sets = it.sets + previousDefault(state,it.equipmentId,it.exerciseId,it.scale,it.sets.size,SetRow(newId())))
+        it.copy(sets = it.sets + if (it.durationOnly) SetRow(newId()) else previousDefault(state,it.equipmentId,it.exerciseId,it.scale,it.sets.size,SetRow(newId())))
+    }
+
+    fun updateDuration(state: GymState, itemId: String, setId: String, seconds: Int?): GymState = changeItem(state, itemId) { item ->
+        require(item.durationOnly) { "This exercise uses strength fields." }
+        require(item.sets.any { it.id == setId }) { "Entry does not exist." }
+        item.copy(sets = item.sets.map { row -> if (row.id != setId) row else {
+            require(row.completedAt == null) { "Uncheck this entry before editing its duration." }
+            row.copy(durationSeconds = seconds)
+        } })
+    }
+
+    /** Explicit conversion only for untouched legacy drafts. Never discard entered strength values. */
+    fun useEllipticalTime(state: GymState, itemId: String): GymState = changeItem(state, itemId) { item ->
+        require(EllipticalLogging.matches(item.equipmentName, item.exerciseName))
+        require(item.sets.all { it.completedAt == null && it.load.isBlank() && it.reps.isBlank() }) { "Finish this existing entry before switching to time logging. Entered values are preserved." }
+        item.copy(durationOnly = true, sets = listOf(SetRow(newId())))
     }
 
     /** Explicit backfill for already-open drafts; never replaces typed or checked values. */
     fun usePreviousValues(state: GymState, itemId: String): GymState = changeItem(state,itemId) { item ->
+        require(!item.durationOnly) { "Previous duration is a reference, not today's performance." }
         item.copy(sets = item.sets.mapIndexed { index,row -> previousDefault(state,item.equipmentId,item.exerciseId,item.scale,index,row) })
     }
 
@@ -557,21 +627,29 @@ object GymDomain {
     }
 
     private fun routineTargets(items: List<SessionItem>) = items.map { item ->
-        RoutineItem(item.id, item.exerciseId, item.equipmentId, item.sets.map { it.copy(id = newId(), completedAt = null) })
+        RoutineItem(item.id, item.exerciseId, item.equipmentId, item.sets.map { it.copy(id = newId(), completedAt = null) }, item.durationOnly, item.scale)
     }
 
-    private fun snapshot(id: String, machine: Equipment, exercise: Exercise, sets: List<SetRow>) = SessionItem(
+    private fun snapshot(id: String, machine: Equipment, exercise: Exercise, sets: List<SetRow>, timed: Boolean) = SessionItem(
         id, exercise.id, machine.id, exercise.name, machine.name, machine.scale, EquipmentNotes.snapshot(machine, exercise), machine.area, sets,
+        durationOnly = timed,
     )
 
     private fun completedEntries(plan: List<SessionItem>): List<CompletedEntry> = plan.flatMap { item ->
         item.sets.mapNotNull { set -> set.completedAt?.let { time ->
             CompletedEntry(set.id, item.id, item.exerciseId, item.equipmentId, item.exerciseName,
-                item.equipmentName, item.scale, set.load, set.reps, time)
+                item.equipmentName, item.scale, set.load, set.reps, time, set.durationSeconds)
         } }
     }
 
-    private fun row(set: SetRow, scale: LoadScale) {
+    private fun row(set: SetRow, scale: LoadScale, durationOnly: Boolean = false) {
+        if (durationOnly) {
+            require(set.load.isEmpty() && set.reps.isEmpty()) { "Time entries cannot contain load or repetitions." }
+            require(set.durationSeconds == null || set.durationSeconds in 1..86_400) { "Enter a duration between 1 second and 24 hours." }
+            set.completedAt?.let { require(set.durationSeconds != null) { "Completed time entries require a duration." }; instant(it) }
+            return
+        }
+        require(set.durationSeconds == null) { "Strength sets cannot contain a duration." }
         SetValueValidation.loadError(set.load, scale)?.let { throw IllegalArgumentException(it) }
         SetValueValidation.repsError(set.reps)?.let { throw IllegalArgumentException(it) }
         set.completedAt?.let {

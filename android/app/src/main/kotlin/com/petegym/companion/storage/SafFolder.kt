@@ -41,11 +41,24 @@ class SafFolder(private val resolver: ContentResolver, private val tree: Uri,
         return (resolver.openInputStream(uri)?.use { it.readBytes() } ?: error("Cannot read record: $name"))
             .also { readBytes += it.size }
     }
-    override fun writeNew(name: String, bytes: ByteArray) {
+    override fun openRead(name: String): java.io.InputStream {
+        require(PortableStore.validName(name))
+        val uri = (index ?: documents().also { index = it })[name] ?: error("Missing record: $name")
+        readCount++
+        val input = resolver.openInputStream(uri) ?: error("Cannot read record: $name")
+        return object : java.io.FilterInputStream(input) {
+            override fun read(): Int = super.read().also { if (it >= 0) readBytes++ }
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+                super.read(buffer, offset, length).also { if (it > 0) readBytes += it }
+        }
+    }
+    override fun writeNew(name: String, bytes: ByteArray) = writeNewStream(name) { java.io.ByteArrayInputStream(bytes) }
+    override fun writeNewStream(name: String, source: () -> java.io.InputStream) {
+        val expected = source().use(com.petegym.companion.core.MediaStreams::hash)
         require(PortableStore.validName(name)) { "Invalid record filename" }
         names()
         if (name in checkNotNull(index)) {
-            require(read(name).contentEquals(bytes)) { "Existing record differs; preserved: $name" }
+            require(openRead(name).use(com.petegym.companion.core.MediaStreams::hash) == expected) { "Existing record differs; preserved: $name" }
             return
         }
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, directoryId)
@@ -59,7 +72,7 @@ class SafFolder(private val resolver: ContentResolver, private val tree: Uri,
         }
         val uri = DocumentsContract.createDocument(resolver, parent, mime, name)
             ?: error("Folder does not permit creating records")
-        resolver.openOutputStream(uri, "w")?.use { it.write(bytes) } ?: error("Cannot write record")
+        resolver.openOutputStream(uri, "w")?.use { output -> source().use { it.copyTo(output, 64 * 1024) } } ?: error("Cannot write record")
         // Returned URI identifies the created document directly; avoid rescanning every file.
         queryCount++
         val actualName = resolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use {
@@ -67,6 +80,6 @@ class SafFolder(private val resolver: ContentResolver, private val tree: Uri,
         }
         require(actualName == name) { "Provider changed the requested record name; file preserved." }
         index = checkNotNull(index) + (name to uri)
-        require(read(name).contentEquals(bytes)) { "Record readback failed" }
+        require(openRead(name).use(com.petegym.companion.core.MediaStreams::hash) == expected) { "Record readback failed" }
     }
 }
