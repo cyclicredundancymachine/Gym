@@ -1,6 +1,6 @@
 # Pico:Gym — current handoff
 
-Publication verified 30 December 2026: current source/documents are on GitHub main (source commit c20afee). Repository visibility remains private; owner action in GitHub settings is needed because browser control is unsupported. See docs/github-publication.md.
+Publication verified 30 December 2026: current source/documents are on GitHub main (source commit c20afee). Repository visibility is now verified public after the owner completed the settings change. See docs/github-publication.md.
 
 Updated 2026-12-30. Workspace/execution host: local Windows, C:\Data\Applications\Gym. Canonical handoff is this file; HANDOFF.md routes here. Read AGENTS.md and both exact local governance files before substantive continuation, then PROJECT_STATUS.md and DATA_PRESERVATION_POLICY.json. No delegated agents are authorized. Current rename/publication request authorizes source/doc publication and public visibility, but not a new APK or phone work.
 

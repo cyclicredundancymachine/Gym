@@ -15,3 +15,7 @@ Rename source checks completed on 30 December 2026: 188 core tests passed, 13 No
 GitHub repository visibility was read back as private. Browser control stopped because URL-policy enforcement is unsupported for the current Windows browser. No visibility change was performed. The owner must use the repository Settings → General → Danger Zone → Change repository visibility → Public; do not claim public until read back. Git source publication proceeds independently.
 
 Source publication verified: commit c20afee17a98d5c62beb3bab04877e50842fc3d4 matched remote main; remote strings.xml independently reads Pico:Gym. Visibility remained private on final connector readback. Only the public-visibility step still requires owner action.
+
+## Public visibility completed
+
+Public visibility verified through the GitHub connector after Pete changed the repository settings. Repository: https://github.com/cyclicredundancymachine/Gym. Source publication and public visibility are complete. Next product step is an explicitly requested APK containing the Pico:Gym rename and equipment-link repair; device acceptance remains pending.
